@@ -69,9 +69,9 @@ apply_local_schema_baseline() {
         -p "$db_port" \
         -U "$datasource_user" \
         -d "$db_name" \
-        -f sql/bootstrap.sql >/tmp/quickstart-ai-workspace-backend-bootstrap.log 2>&1; then
-        echo "本地 schema 基线应用失败，日志见 /tmp/quickstart-ai-workspace-backend-bootstrap.log"
-        tail -20 /tmp/quickstart-ai-workspace-backend-bootstrap.log 2>/dev/null || true
+        -f sql/bootstrap.sql >/tmp/ai-workspace-backend-bootstrap.log 2>&1; then
+        echo "本地 schema 基线应用失败，日志见 /tmp/ai-workspace-backend-bootstrap.log"
+        tail -20 /tmp/ai-workspace-backend-bootstrap.log 2>/dev/null || true
         exit 1
     fi
 }
@@ -79,7 +79,7 @@ apply_local_schema_baseline() {
 echo "启动Spring Boot应用..."
 echo "当前环境: ${SPRING_PROFILES_ACTIVE}"
 if [ -n "$ALIYUN_OSS_ACCESS_KEY_ID" ] && [ -n "$ALIYUN_OSS_ACCESS_KEY_SECRET" ]; then
-    echo "使用的OSS Bucket: ${ALIYUN_OSS_BUCKET_NAME:-quickstart-ai-workspace-artifacts}"
+    echo "使用的OSS Bucket: ${ALIYUN_OSS_BUCKET_NAME:-ai-workspace-template-artifacts}"
     echo "Endpoint: ${ALIYUN_OSS_ENDPOINT:-oss-cn-hangzhou.aliyuncs.com}"
 else
     echo "未配置 OSS 凭据，将使用本地文件存储"

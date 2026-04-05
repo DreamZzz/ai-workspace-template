@@ -15,7 +15,7 @@
 
 1. 准备数据库与 `.env`
 2. `cd backend && mvn -DskipTests package`
-3. 把 jar 放到 `/opt/quick-start-ai-workspace-template/backend/current/app.jar`
+3. 把 jar 放到 `/opt/ai-workspace-template/backend/current/app.jar`
 4. 安装 systemd service 与 Nginx 配置
 5. 执行 `./ops/scripts/smoke-api.sh`
 

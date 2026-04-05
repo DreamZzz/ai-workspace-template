@@ -13,7 +13,7 @@
     <groupId>com.quickstart.template</groupId>
     <artifactId>template-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>QuickStartAiWorkspaceBackend</name>
+    <name>AiWorkspaceTemplateBackend</name>
     <description>Reusable Spring Boot backend scaffold for mobile-first business apps</description>
     
      <properties>

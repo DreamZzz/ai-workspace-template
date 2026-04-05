@@ -1,4 +1,4 @@
-# quick-start-ai-workspace-template AGENTS
+# ai-workspace-template AGENTS
 
 ## Repository map
 

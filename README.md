@@ -1,4 +1,4 @@
-# quick-start-ai-workspace-template
+# ai-workspace-template
 
 一个面向 React Native + Spring Boot 的 AI 工作台脚手架，当前默认交付 v2 的“平台内核 + 移动端工作台壳”。
 
@@ -24,7 +24,7 @@
 ## 仓库结构
 
 ```text
-quick-start-ai-workspace-template/
+ai-workspace-template/
 ├── backend/                 # Spring Boot API
 │   ├── sql/                 # bootstrap / demo seed
 │   ├── src/main/java/com/quickstart/template/
@@ -83,9 +83,9 @@ quick-start-ai-workspace-template/
 ./scripts/sync-models.sh
 ```
 
-详细规则见 [docs/model-contracts.md](/Users/qiang/quick-start-ai-workspace-template/docs/model-contracts.md)。
+详细规则见 [docs/model-contracts.md](/Users/qiang/ai-workspace-template/docs/model-contracts.md)。
 
-拆仓背景和 GitHub 迁移步骤见 [docs/repo-split.md](/Users/qiang/quick-start-ai-workspace-template/docs/repo-split.md)。
+拆仓背景和 GitHub 迁移步骤见 [docs/repo-split.md](/Users/qiang/ai-workspace-template/docs/repo-split.md)。
 
 ## 快速开始
 

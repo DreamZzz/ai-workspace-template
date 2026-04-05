@@ -1,6 +1,6 @@
 # Model Contracts
 
-`quick-start-ai-workspace-template` 当前把后端 DTO 视为对外 API 契约源，并自动生成 React Native 端模型与 Swift Codable。
+`ai-workspace-template` 当前把后端 DTO 视为对外 API 契约源，并自动生成 React Native 端模型与 Swift Codable。
 
 ## Source Of Truth
 

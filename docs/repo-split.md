@@ -2,7 +2,7 @@
 
 ## 目标
 
-把 `quick-start-end2end-template` 中已经完成 v2 重构的代码，独立迁移为新的平台仓库 `quick-start-ai-workspace-template`。
+把 `quick-start-end2end-template` 中已经完成 v2 重构的代码，独立迁移为新的平台仓库 `ai-workspace-template`。
 
 ## 为什么拆仓
 
@@ -13,7 +13,7 @@
 
 ## 当前本地迁移状态
 
-- 新仓本地目录：`/Users/qiang/quick-start-ai-workspace-template`
+- 新仓本地目录：`/Users/qiang/ai-workspace-template`
 - 迁移基线来源：`quick-start-end2end-template` 的提交 `bcff061`
 - 新仓默认保留：
   - `backend/`
@@ -33,11 +33,11 @@
 
 ## 建议的 GitHub 迁移步骤
 
-1. 在 GitHub 创建空仓库 `DreamZzz/quick-start-ai-workspace-template`
+1. 在 GitHub 创建空仓库 `DreamZzz/ai-workspace-template`
 2. 进入本地新仓目录：
 
 ```bash
-cd /Users/qiang/quick-start-ai-workspace-template
+cd /Users/qiang/ai-workspace-template
 ```
 
 3. 初始化首个提交：
@@ -50,7 +50,7 @@ git commit -m "Initialize v2 AI workspace platform template"
 4. 绑定新远端并推送：
 
 ```bash
-git remote add origin git@github.com:DreamZzz/quick-start-ai-workspace-template.git
+git remote add origin git@github.com:DreamZzz/ai-workspace-template.git
 git push -u origin main
 ```
 

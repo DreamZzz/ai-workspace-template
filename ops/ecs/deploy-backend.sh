@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-APP_ROOT="/opt/quick-start-ai-workspace-template/backend"
+APP_ROOT="/opt/ai-workspace-template/backend"
 RELEASE_DIR="$APP_ROOT/current"
 JAR_PATH="$RELEASE_DIR/app.jar"
 ENV_PATH="$APP_ROOT/shared/.env"

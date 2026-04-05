@@ -225,7 +225,7 @@ launch_ios_app_on_device() {
     xcrun devicectl device process launch \
         --device "$device_name" \
         --terminate-existing \
-        "$IOS_APP_BUNDLE_ID" >/tmp/quickstart-ai-workspace-devicectl-launch.log 2>&1
+        "$IOS_APP_BUNDLE_ID" >/tmp/ai-workspace-devicectl-launch.log 2>&1
 }
 
 detect_local_lan_ip() {
@@ -340,7 +340,7 @@ start_api_proxy_background() {
     print_info "启动本地API代理（${PROXY_BIND_HOST}:18080 -> ${PROXY_TARGET}）..."
     stop_existing_proxy
 
-    rm -f /tmp/quickstart-ai-workspace-api-proxy.log 2>/dev/null || true
+    rm -f /tmp/ai-workspace-api-proxy.log 2>/dev/null || true
     DEV_PROXY_TARGET_HOST=$(echo "$PROXY_TARGET" | sed -E 's#^http://([^:/]+).*$#\1#')
     DEV_PROXY_TARGET_PORT=$(echo "$PROXY_TARGET" | sed -nE 's#^http://[^:/]+:([0-9]+).*$#\1#p')
     if [ -z "$DEV_PROXY_TARGET_PORT" ]; then
@@ -348,10 +348,10 @@ start_api_proxy_background() {
     fi
     if command -v setsid >/dev/null 2>&1; then
         env DEV_PROXY_BIND_HOST="$PROXY_BIND_HOST" DEV_PROXY_TARGET_HOST="$DEV_PROXY_TARGET_HOST" DEV_PROXY_TARGET_PORT="$DEV_PROXY_TARGET_PORT" \
-            setsid node scripts/dev-proxy.js </dev/null > /tmp/quickstart-ai-workspace-api-proxy.log 2>&1 &
+            setsid node scripts/dev-proxy.js </dev/null > /tmp/ai-workspace-api-proxy.log 2>&1 &
     else
         env DEV_PROXY_BIND_HOST="$PROXY_BIND_HOST" DEV_PROXY_TARGET_HOST="$DEV_PROXY_TARGET_HOST" DEV_PROXY_TARGET_PORT="$DEV_PROXY_TARGET_PORT" \
-            nohup node scripts/dev-proxy.js </dev/null > /tmp/quickstart-ai-workspace-api-proxy.log 2>&1 &
+            nohup node scripts/dev-proxy.js </dev/null > /tmp/ai-workspace-api-proxy.log 2>&1 &
     fi
     PROXY_PID=$!
 
@@ -359,10 +359,10 @@ start_api_proxy_background() {
 
     if kill -0 "$PROXY_PID" 2>/dev/null; then
         print_success "本地API代理已启动 (PID: $PROXY_PID)"
-        print_info "代理日志: /tmp/quickstart-ai-workspace-api-proxy.log"
+        print_info "代理日志: /tmp/ai-workspace-api-proxy.log"
     else
         print_error "本地API代理启动失败"
-        tail -20 /tmp/quickstart-ai-workspace-api-proxy.log 2>/dev/null || true
+        tail -20 /tmp/ai-workspace-api-proxy.log 2>/dev/null || true
         exit 1
     fi
 }
@@ -382,11 +382,11 @@ start_metro_background() {
     print_info "启动Metro开发服务器（后台）..."
     stop_existing_metro
 
-    rm -f /tmp/quickstart-ai-workspace-metro.log 2>/dev/null || true
+    rm -f /tmp/ai-workspace-metro.log 2>/dev/null || true
     if command -v setsid >/dev/null 2>&1; then
-        setsid npx react-native start --reset-cache </dev/null > /tmp/quickstart-ai-workspace-metro.log 2>&1 &
+        setsid npx react-native start --reset-cache </dev/null > /tmp/ai-workspace-metro.log 2>&1 &
     else
-        nohup npx react-native start --reset-cache </dev/null > /tmp/quickstart-ai-workspace-metro.log 2>&1 &
+        nohup npx react-native start --reset-cache </dev/null > /tmp/ai-workspace-metro.log 2>&1 &
     fi
     METRO_PID=$!
 
@@ -395,11 +395,11 @@ start_metro_background() {
 
     if kill -0 "$METRO_PID" 2>/dev/null; then
         print_success "Metro服务器已启动 (PID: $METRO_PID)"
-        print_info "Metro日志: /tmp/quickstart-ai-workspace-metro.log"
+        print_info "Metro日志: /tmp/ai-workspace-metro.log"
     else
         print_error "Metro服务器启动失败"
-        print_info "查看日志: /tmp/quickstart-ai-workspace-metro.log"
-        tail -20 /tmp/quickstart-ai-workspace-metro.log 2>/dev/null || true
+        print_info "查看日志: /tmp/ai-workspace-metro.log"
+        tail -20 /tmp/ai-workspace-metro.log 2>/dev/null || true
         exit 1
     fi
 }
@@ -640,7 +640,7 @@ start_device() {
 
     print_info "目标设备: $resolved_device_name"
     local device_run_log
-    device_run_log="/tmp/quickstart-ai-workspace-device-run.log"
+    device_run_log="/tmp/ai-workspace-device-run.log"
     rm -f "$device_run_log" 2>/dev/null || true
 
     if [ -n "$PROXY_TARGET" ]; then
@@ -669,7 +669,7 @@ start_device() {
             print_success "已在真机上重新启动最新构建的 App"
         else
             print_warning "App 已安装到真机，但自动拉起失败，请在手机上手动点开 frontend"
-            print_info "devicectl 日志: /tmp/quickstart-ai-workspace-devicectl-launch.log"
+            print_info "devicectl 日志: /tmp/ai-workspace-devicectl-launch.log"
         fi
     fi
 }

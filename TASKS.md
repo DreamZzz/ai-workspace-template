@@ -2,7 +2,7 @@
 
 ## Active
 
-- 完成 `quick-start-ai-workspace-template` 新仓初始化与迁移收口。
+- 完成 `ai-workspace-template` 新仓初始化与迁移收口。
 
 ## Next
 
