@@ -22,6 +22,11 @@ jest.mock('@react-native-async-storage/async-storage', () => {
     removeItem: jest.fn(async (key) => {
       delete store[key];
     }),
+    multiRemove: jest.fn(async (keys) => {
+      keys.forEach((key) => {
+        delete store[key];
+      });
+    }),
     clear: jest.fn(async () => {
       Object.keys(store).forEach((key) => delete store[key]);
     }),

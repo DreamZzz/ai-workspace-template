@@ -23,6 +23,8 @@
 ## 当前 v2 DTO 目录
 
 - `contexts/account/api/dto`
+- `contexts/admin/api/dto`
+- `contexts/analytics/api/dto`
 - `contexts/workspace/api/dto`
 - `contexts/session/api/dto`
 - `contexts/workflow/api/dto`

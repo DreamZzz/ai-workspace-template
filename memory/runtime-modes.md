@@ -25,5 +25,12 @@
 ## 运行时配置
 
 - 生成文件：`frontend/src/app/config/runtime.generated.js`
-- 兼容出口：`frontend/src/config/runtime.generated.js`
 - 生成脚本：`frontend/scripts/write-runtime-config.js`
+- 当前写入字段：
+  - `environment`
+  - `apiBaseUrl`
+  - `proxyTarget`
+  - `demoTestLoginEnabled`
+  - `analyticsProvider`
+  - `analyticsEndpoint`
+  - `adminDebugEnabled`

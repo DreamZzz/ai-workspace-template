@@ -1,6 +1,9 @@
-import apiClient, { generateRequestId } from '../../shared/api/client';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import apiClient, { generateRequestId, handleUnauthorized } from '../../shared/api/client';
 import { API_BASE_URL } from '../../app/config/api';
 import { normalizeArtifact } from '../artifact/api';
+
+const createUnauthorizedError = () => new Error('登录已过期，请重新登录。');
 
 export const normalizeRunEvent = (payload = {}) => ({
   id: payload.id ?? null,
@@ -71,6 +74,11 @@ const processSsePayload = (bufferState, incoming, handlers) => {
     try {
       const parsed = JSON.parse(payloadText);
       if (eventName === 'error') {
+        if (parsed?.status === 401 || parsed?.statusCode === 401) {
+          handlers.onUnauthorized?.();
+          handlers.onError?.(createUnauthorizedError());
+          continue;
+        }
         handlers.onError?.(Object.assign(new Error(parsed.message || 'Stream error'), { response: { data: parsed } }));
       } else {
         handlers.onEvent?.(normalizeRunEvent(parsed));
@@ -87,14 +95,12 @@ export const workflowAPI = {
   getRun: (runId) => apiClient.get(`/v1/runs/${runId}`),
   applyAction: (runId, action) => apiClient.post(`/v1/runs/${runId}/actions`, { action }),
   streamRun: async (runId, { onEvent, onComplete, onError }) => {
-    const token = await (async () => {
-      try {
-        const storage = require('@react-native-async-storage/async-storage').default;
-        return await storage.getItem('auth_token');
-      } catch {
-        return null;
-      }
-    })();
+    let token = null;
+    try {
+      token = await AsyncStorage.getItem('auth_token');
+    } catch {
+      token = null;
+    }
 
     return new Promise((resolve) => {
       const xhr = new XMLHttpRequest();
@@ -105,6 +111,12 @@ export const workflowAPI = {
         xhr.setRequestHeader('Authorization', `Bearer ${token}`);
       }
 
+      const finishUnauthorized = async () => {
+        await handleUnauthorized().catch(() => undefined);
+        onError?.(createUnauthorizedError());
+        resolve();
+      };
+
       const state = { buffer: '', processedLength: 0, receivedData: false };
       let completed = false;
 
@@ -112,11 +124,26 @@ export const workflowAPI = {
         state.receivedData = true;
         const delta = xhr.responseText.slice(state.processedLength);
         state.processedLength = xhr.responseText.length;
-        processSsePayload(state, delta, { onEvent, onError });
+        processSsePayload(state, delta, {
+          onEvent,
+          onError,
+          onUnauthorized: () => {
+            handleUnauthorized().catch(() => undefined);
+          },
+        });
       };
 
-      xhr.onload = () => {
+      xhr.onload = async () => {
         completed = true;
+        if (xhr.status === 401) {
+          await finishUnauthorized();
+          return;
+        }
+        if (xhr.status >= 400) {
+          onError?.(new Error(`运行事件流请求失败（${xhr.status}）`));
+          resolve();
+          return;
+        }
         if (state.buffer.trim()) {
           processSsePayload(state, '\n\n', { onEvent, onError });
         }
@@ -124,9 +151,13 @@ export const workflowAPI = {
         resolve();
       };
 
-      xhr.onerror = () => {
+      xhr.onerror = async () => {
         if (completed) {
           resolve();
+          return;
+        }
+        if (xhr.status === 401) {
+          await finishUnauthorized();
           return;
         }
         if (state.receivedData) {

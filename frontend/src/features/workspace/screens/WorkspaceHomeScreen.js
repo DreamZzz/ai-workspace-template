@@ -66,7 +66,7 @@ export default function WorkspaceHomeScreen({ navigation }) {
 
   const handleCreateSession = async (action) => {
     try {
-      const session = await createSession({ title: action.title });
+      const session = await createSession({ title: action.title, workflowType: action.type });
       navigation.navigate('SessionDetail', {
         sessionId: session.id,
         preferredWorkflowType: action.type,

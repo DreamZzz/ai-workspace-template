@@ -197,6 +197,140 @@ public struct UserDTO: Codable, Equatable, Sendable {
     }
 }
 
+public struct AdminRunSummaryDTO: Codable, Equatable, Sendable {
+    public var id: Int64?
+    public var ownerId: Int64?
+    public var ownerUsername: String?
+    public var workspaceId: Int64?
+    public var sessionId: Int64?
+    public var workflowType: String?
+    public var status: String?
+    public var summary: String?
+    public var error: String?
+    public var startedAt: String?
+    public var completedAt: String?
+    public var createdAt: String?
+    public var updatedAt: String?
+
+    public init(
+        id: Int64? = nil,
+        ownerId: Int64? = nil,
+        ownerUsername: String? = nil,
+        workspaceId: Int64? = nil,
+        sessionId: Int64? = nil,
+        workflowType: String? = nil,
+        status: String? = nil,
+        summary: String? = nil,
+        error: String? = nil,
+        startedAt: String? = nil,
+        completedAt: String? = nil,
+        createdAt: String? = nil,
+        updatedAt: String? = nil
+    ) {
+        self.id = id
+        self.ownerId = ownerId
+        self.ownerUsername = ownerUsername
+        self.workspaceId = workspaceId
+        self.sessionId = sessionId
+        self.workflowType = workflowType
+        self.status = status
+        self.summary = summary
+        self.error = error
+        self.startedAt = startedAt
+        self.completedAt = completedAt
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct AdminSystemSummaryDTO: Codable, Equatable, Sendable {
+    public var generatedAt: String?
+    public var totalUsers: Int64?
+    public var totalWorkspaces: Int64?
+    public var totalSessions: Int64?
+    public var totalRuns: Int64?
+    public var totalArtifacts: Int64?
+    public var totalKnowledgeSources: Int64?
+    public var configuredIntegrationCount: Int?
+    public var healthyIntegrationCount: Int?
+    public var integrationCount: Int?
+    public var workflowRuntimeMode: String?
+    public var analyticsProvider: String?
+
+    public init(
+        generatedAt: String? = nil,
+        totalUsers: Int64? = nil,
+        totalWorkspaces: Int64? = nil,
+        totalSessions: Int64? = nil,
+        totalRuns: Int64? = nil,
+        totalArtifacts: Int64? = nil,
+        totalKnowledgeSources: Int64? = nil,
+        configuredIntegrationCount: Int? = nil,
+        healthyIntegrationCount: Int? = nil,
+        integrationCount: Int? = nil,
+        workflowRuntimeMode: String? = nil,
+        analyticsProvider: String? = nil
+    ) {
+        self.generatedAt = generatedAt
+        self.totalUsers = totalUsers
+        self.totalWorkspaces = totalWorkspaces
+        self.totalSessions = totalSessions
+        self.totalRuns = totalRuns
+        self.totalArtifacts = totalArtifacts
+        self.totalKnowledgeSources = totalKnowledgeSources
+        self.configuredIntegrationCount = configuredIntegrationCount
+        self.healthyIntegrationCount = healthyIntegrationCount
+        self.integrationCount = integrationCount
+        self.workflowRuntimeMode = workflowRuntimeMode
+        self.analyticsProvider = analyticsProvider
+    }
+}
+
+public struct AnalyticsEventBatchRequest: Codable, Equatable, Sendable {
+    public var events: [AnalyticsEventRequest]?
+
+    public init(
+        events: [AnalyticsEventRequest]? = nil
+    ) {
+        self.events = events
+    }
+}
+
+public struct AnalyticsEventRequest: Codable, Equatable, Sendable {
+    public var eventName: String?
+    public var userId: String?
+    public var properties: [String: String]?
+    public var occurredAt: String?
+
+    public init(
+        eventName: String? = nil,
+        userId: String? = nil,
+        properties: [String: String]? = nil,
+        occurredAt: String? = nil
+    ) {
+        self.eventName = eventName
+        self.userId = userId
+        self.properties = properties
+        self.occurredAt = occurredAt
+    }
+}
+
+public struct AnalyticsIngestResponseDTO: Codable, Equatable, Sendable {
+    public var message: String?
+    public var acceptedCount: Int?
+    public var providerName: String?
+
+    public init(
+        message: String? = nil,
+        acceptedCount: Int? = nil,
+        providerName: String? = nil
+    ) {
+        self.message = message
+        self.acceptedCount = acceptedCount
+        self.providerName = providerName
+    }
+}
+
 public struct ArtifactContentDTO: Codable, Equatable, Sendable {
     public var artifactId: Int64?
     public var name: String?

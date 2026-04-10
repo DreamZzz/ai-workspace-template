@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useIsFocused } from '@react-navigation/native';
+import { EVENTS, useAnalytics } from '../../../shared/analytics';
 import { normalizeSession, sessionAPI } from '../api';
 import { normalizeRunCollection, normalizeRun, workflowAPI } from '../../workflow/api';
 
 export default function useSessionDetailModel(sessionId, preferredWorkflowType = 'assistant-chat') {
+  const analytics = useAnalytics();
   const isFocused = useIsFocused();
   const [session, setSession] = useState(null);
   const [runs, setRuns] = useState([]);
@@ -59,16 +61,24 @@ export default function useSessionDetailModel(sessionId, preferredWorkflowType =
 
     setSubmitting(true);
     try {
+      const trimmedDraft = draft.trim();
       const response = await workflowAPI.createRun({
         sessionId,
         workflowType,
         input: {
-          text: draft.trim(),
+          text: trimmedDraft,
         },
+      });
+      const run = normalizeRun(response.data);
+      await analytics.track(EVENTS.RUN_CREATE, {
+        runId: run?.id ?? null,
+        sessionId,
+        workflowType,
+        inputLength: trimmedDraft.length,
       });
       setDraft('');
       await load('refresh');
-      return normalizeRun(response.data);
+      return run;
     } finally {
       setSubmitting(false);
     }

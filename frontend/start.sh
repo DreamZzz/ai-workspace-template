@@ -378,20 +378,42 @@ stop_existing_metro() {
     fi
 }
 
+wait_for_metro_ready() {
+    local attempts="${1:-20}"
+    local delay_seconds="${2:-1}"
+    local attempt
+
+    for attempt in $(seq 1 "$attempts"); do
+        if curl -fsS --max-time 2 "http://127.0.0.1:8081/status" 2>/dev/null | grep -q "packager-status:running"; then
+            return 0
+        fi
+        sleep "$delay_seconds"
+    done
+
+    return 1
+}
+
 start_metro_background() {
     print_info "启动Metro开发服务器（后台）..."
     stop_existing_metro
 
+    local rn_cli
+    rn_cli="$(get_react_native_cli)"
+
     rm -f /tmp/ai-workspace-metro.log 2>/dev/null || true
-    if command -v setsid >/dev/null 2>&1; then
-        setsid npx react-native start --reset-cache </dev/null > /tmp/ai-workspace-metro.log 2>&1 &
-    else
-        nohup npx react-native start --reset-cache </dev/null > /tmp/ai-workspace-metro.log 2>&1 &
-    fi
+    # Use the project-local CLI directly so the detached Metro process survives
+    # after this shell exits; `npx` may terminate with the parent script.
+    # shellcheck disable=SC2086
+    nohup $rn_cli start --reset-cache </dev/null > /tmp/ai-workspace-metro.log 2>&1 &
     METRO_PID=$!
 
     print_info "等待Metro服务器启动..."
-    sleep 8
+    if ! wait_for_metro_ready 20 1; then
+        print_error "Metro服务器未在预期时间内就绪"
+        print_info "查看日志: /tmp/ai-workspace-metro.log"
+        tail -40 /tmp/ai-workspace-metro.log 2>/dev/null || true
+        exit 1
+    fi
 
     if kill -0 "$METRO_PID" 2>/dev/null; then
         print_success "Metro服务器已启动 (PID: $METRO_PID)"
@@ -414,6 +436,14 @@ get_bundle_cmd() {
     else
         # 使用系统bundle
         echo "bundle"
+    fi
+}
+
+get_react_native_cli() {
+    if [ -x "./node_modules/.bin/react-native" ]; then
+        echo "./node_modules/.bin/react-native"
+    else
+        echo "npx react-native"
     fi
 }
 
@@ -546,7 +576,10 @@ start_metro() {
     echo ""
     write_runtime_config
     stop_existing_metro
-    npx react-native start --reset-cache
+    local rn_cli
+    rn_cli="$(get_react_native_cli)"
+    # shellcheck disable=SC2086
+    $rn_cli start --reset-cache
 }
 
 # 启动iOS开发环境

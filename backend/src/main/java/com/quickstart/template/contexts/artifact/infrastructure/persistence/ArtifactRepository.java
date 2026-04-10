@@ -8,6 +8,7 @@ import java.util.List;
 public interface ArtifactRepository extends JpaRepository<Artifact, Long> {
     List<Artifact> findAllByWorkspaceIdOrderByCreatedAtDesc(Long workspaceId);
     List<Artifact> findAllByWorkspaceIdAndUserIdOrderByCreatedAtDesc(Long workspaceId, Long userId);
+    List<Artifact> findTop100ByOrderByCreatedAtDesc();
 
     List<Artifact> findAllByRunIdOrderByCreatedAtAsc(Long runId);
 

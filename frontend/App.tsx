@@ -10,10 +10,10 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { AuthProvider } from './src/app/providers/AuthContext';
 import AppNavigator from './src/app/navigation/AppNavigator';
 import { ErrorBoundary } from './src/shared/components';
+import { AnalyticsProvider } from './src/shared/analytics';
 
 function App(): React.JSX.Element {
   useEffect(() => {
-    // Load Ionicons font
     Icon.loadFont()
       .then(() => undefined)
       .catch(error => console.error('Error loading Ionicons font:', error));
@@ -21,12 +21,14 @@ function App(): React.JSX.Element {
 
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <ErrorBoundary>
-          <StatusBar barStyle="dark-content" backgroundColor="#F8F9FA" />
-          <AppNavigator />
-        </ErrorBoundary>
-      </AuthProvider>
+      <AnalyticsProvider>
+        <AuthProvider>
+          <ErrorBoundary>
+            <StatusBar barStyle="dark-content" backgroundColor="#F8F9FA" />
+            <AppNavigator />
+          </ErrorBoundary>
+        </AuthProvider>
+      </AnalyticsProvider>
     </SafeAreaProvider>
   );
 }

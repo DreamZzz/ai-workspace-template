@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { EVENTS, useAnalytics } from '../../../shared/analytics';
 import { knowledgeAPI, normalizeKnowledgeHit, normalizeKnowledgeSource } from '../api';
 
 export default function useKnowledgeModel() {
+  const analytics = useAnalytics();
   const [sources, setSources] = useState([]);
   const [matches, setMatches] = useState([]);
   const [answer, setAnswer] = useState('');
@@ -53,8 +55,17 @@ export default function useKnowledgeModel() {
     setQuerying(true);
     try {
       const response = await knowledgeAPI.query(query);
-      setAnswer(response.data?.answer || '');
-      setMatches(Array.isArray(response.data?.matches) ? response.data.matches.map(normalizeKnowledgeHit) : []);
+      const nextAnswer = response.data?.answer || '';
+      const nextMatches = Array.isArray(response.data?.matches)
+        ? response.data.matches.map(normalizeKnowledgeHit)
+        : [];
+      setAnswer(nextAnswer);
+      setMatches(nextMatches);
+      await analytics.track(EVENTS.KNOWLEDGE_QUERY, {
+        queryLength: query.length,
+        matchCount: nextMatches.length,
+        answerLength: nextAnswer.length,
+      });
       return response.data;
     } finally {
       setQuerying(false);

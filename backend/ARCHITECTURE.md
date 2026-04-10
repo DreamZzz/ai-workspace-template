@@ -26,6 +26,10 @@
   - Owns knowledge sources, ingest pipeline, retrieval provider selection, and query responses.
 - `integration`
   - Owns capability/provider status views and setup guidance.
+- `analytics`
+  - Owns event ingest endpoints and event-to-provider mapping.
+- `admin`
+  - Owns backend-only debug/admin aggregation APIs that future Web tooling can build on.
 
 ## Dependency Direction
 
@@ -37,7 +41,7 @@
 ## Notes
 
 - `User` is no longer split across `identity` and `profile`. The aggregate now lives in `account`, and auth/profile entrypoints share the same domain model.
-- Cross-context technical concerns stay in `platform`, but capability state exposed to clients belongs in `integration`.
+- Cross-context technical concerns stay in `platform`, but capability state exposed to clients belongs in `integration` and admin-facing aggregation belongs in `admin`.
 - The default runtime mode is `persisted state + in-process async execution`; Redis/RabbitMQ remain optional extensions rather than required boot blockers.
 - The current `workflow` runtime is intentionally split into four parts:
   - `WorkflowRunService`
@@ -77,6 +81,20 @@
     Owns contributor ordering and capability status aggregation.
   - `IntegrationCapabilityContributor`
     Owns one capability's provider/configured/healthy/guidance rules. Each capability is now a dedicated contributor bean rather than a branch inside one service.
+- The current `analytics` context is intentionally split into:
+  - `AnalyticsEventController`
+    Owns authenticated ingest endpoints for single-event and batch-event traffic.
+  - `AnalyticsEventService`
+    Owns request-to-domain-event mapping and “failure must not break main flow” semantics.
+  - `AnalyticsSender`
+    Owns provider-specific delivery. Built-in senders are `log`, `noop`, and `http`.
+- The current `admin` context is intentionally split into:
+  - `AdminDebugController`
+    Owns backend-only `/api/v1/admin/*` contracts.
+  - `AdminDebugService`
+    Owns aggregation across runs, integrations, artifacts, and knowledge sources.
+  - `AdminAccessService`
+    Owns `APP_ADMIN_SECRET` validation and `local/dev` debug bypass rules.
 - The current `session` context is intentionally split into:
   - `SessionService`
     Owns backward-compatible façade methods used by controllers and workflow orchestration.

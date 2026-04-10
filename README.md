@@ -2,7 +2,7 @@
 
 一个面向 React Native + Spring Boot 的 AI 工作台脚手架，当前默认交付 v2 的“平台内核 + 移动端工作台壳”。
 
-这是从 `quick-start-end2end-template` 的 v2 重构结果中拆分出来的新主仓，后续只承载 `workspace / session / workflow / artifact / knowledge / integration` 这条平台主线。
+这是从 `quick-start-end2end-template` 的 v2 重构结果中拆分出来的新主仓，后续围绕 `workspace / session / workflow / artifact / knowledge / integration / analytics / admin` 这条平台主线继续演进。
 
 ## v2 核心能力
 
@@ -20,6 +20,10 @@
   知识检索与回答聚合。
 - `integration`
   capability/provider 状态矩阵与接入指引。
+- `analytics`
+  统一埋点入口、事件投递 provider 与“失败不阻断主链路”语义。
+- `admin`
+  backend-only 的调试/聚合接口，给后续 Web 控制台预留后端基础。
 
 ## 仓库结构
 
@@ -28,14 +32,14 @@ ai-workspace-template/
 ├── backend/                 # Spring Boot API
 │   ├── sql/                 # bootstrap / demo seed
 │   ├── src/main/java/com/quickstart/template/
-│   │   ├── contexts/        # account / workspace / session / workflow / artifact / knowledge / integration
+│   │   ├── contexts/        # account / workspace / session / workflow / artifact / knowledge / integration / analytics / admin
 │   │   ├── platform/        # config / security / provider
 │   │   └── shared/          # shared dto
 │   └── start.sh             # 本地启动入口
 ├── frontend/                # React Native App
 │   ├── src/app/             # app shell / providers / runtime config / navigation
 │   ├── src/features/        # auth / workspace / assistant / workflow / artifact / knowledge / integrations / settings
-│   ├── src/shared/          # shared api / generated models
+│   ├── src/shared/          # shared api / analytics / generated models
 │   └── start.sh             # local / remote / device / metro 入口
 ├── ops/                     # 部署 / smoke / Nginx / systemd
 ├── scripts/                 # bootstrap / env-check / sync-models
@@ -55,8 +59,14 @@ ai-workspace-template/
 - `POST /api/v1/runs`
 - `GET /api/v1/runs/{runId}/stream`
 - `GET /api/v1/artifacts`
+- `GET /api/v1/artifacts/{artifactId}/content`
 - `POST /api/v1/knowledge/query`
 - `GET /api/v1/integrations`
+- `POST /api/v1/analytics/events`
+- `POST /api/v1/analytics/events/batch`
+- `GET /api/v1/admin/system/summary`
+- `GET /api/v1/admin/integrations/status`
+- `GET /api/v1/admin/workflows/recent-runs`
 
 当前 `workflow-runtime` 的运行模式是：`持久化事件 + in-process async`。
 
@@ -67,6 +77,8 @@ ai-workspace-template/
 - `workflow-runtime` 默认 `in-process`
 - `knowledge-retrieval` 默认 `database`
 - `vector-store` 默认 `pgvector`
+- `analytics` 默认 `log`
+- `admin-debug` 在 `local` profile 下默认 bypass 开启，方便本地联调
 - `Redis` / `RabbitMQ` 未配置时不阻止后端启动，但会在 `/api/v1/integrations` 中显示为 `disabled/unconfigured`
 
 ## 接口契约同步
@@ -121,6 +133,7 @@ cd backend
 ### 5. 跑 API smoke
 
 ```bash
+cd ..
 ./ops/scripts/smoke-api.sh
 ```
 
@@ -130,6 +143,12 @@ cd backend
 cd frontend
 ./start.sh local
 ```
+
+`frontend/start.sh local` 会完成 3 件事：
+
+- 写入 `runtime.generated.js`
+- 启动本地 API 代理 `127.0.0.1:18080 -> 127.0.0.1:8080`
+- 启动 Metro 并拉起 iOS 模拟器 Debug App
 
 ## Demo 访问方式
 
@@ -144,9 +163,12 @@ cd frontend
 - `workspace`
 - `session`
 - `run`
+- `run stream`
 - `artifacts`
+- `artifact content`
 - `knowledge`
 - `integrations`
+- `admin/debug`
 
 ## 验证命令
 
@@ -154,5 +176,5 @@ cd frontend
 cd backend && mvn package -Dmaven.test.skip=true
 cd frontend && npm run lint
 cd frontend && npm test -- --runInBand
-./ops/scripts/smoke-api.sh
+cd .. && ./ops/scripts/smoke-api.sh
 ```

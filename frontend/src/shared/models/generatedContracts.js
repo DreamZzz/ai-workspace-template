@@ -297,6 +297,190 @@ export function createUserDTO(overrides = {}) {
 }
 
 /**
+ * @typedef {Object} AdminRunSummaryDTO
+ * @property {number|null} id
+ * @property {number|null} ownerId
+ * @property {string|null} ownerUsername
+ * @property {number|null} workspaceId
+ * @property {number|null} sessionId
+ * @property {string|null} workflowType
+ * @property {string|null} status
+ * @property {string|null} summary
+ * @property {string|null} error
+ * @property {string|null} startedAt
+ * @property {string|null} completedAt
+ * @property {string|null} createdAt
+ * @property {string|null} updatedAt
+ */
+
+export const ADMIN_RUN_SUMMARY_DTO_FIELDS = Object.freeze([
+  'id',
+  'ownerId',
+  'ownerUsername',
+  'workspaceId',
+  'sessionId',
+  'workflowType',
+  'status',
+  'summary',
+  'error',
+  'startedAt',
+  'completedAt',
+  'createdAt',
+  'updatedAt',
+]);
+
+/**
+ * @param {Partial<AdminRunSummaryDTO>} [overrides={}]
+ * @returns {AdminRunSummaryDTO}
+ */
+export function createAdminRunSummaryDTO(overrides = {}) {
+  return {
+    id: null,
+    ownerId: null,
+    ownerUsername: null,
+    workspaceId: null,
+    sessionId: null,
+    workflowType: null,
+    status: null,
+    summary: null,
+    error: null,
+    startedAt: null,
+    completedAt: null,
+    createdAt: null,
+    updatedAt: null,
+    ...overrides,
+  };
+}
+
+/**
+ * @typedef {Object} AdminSystemSummaryDTO
+ * @property {string|null} generatedAt
+ * @property {number|null} totalUsers
+ * @property {number|null} totalWorkspaces
+ * @property {number|null} totalSessions
+ * @property {number|null} totalRuns
+ * @property {number|null} totalArtifacts
+ * @property {number|null} totalKnowledgeSources
+ * @property {number|null} configuredIntegrationCount
+ * @property {number|null} healthyIntegrationCount
+ * @property {number|null} integrationCount
+ * @property {string|null} workflowRuntimeMode
+ * @property {string|null} analyticsProvider
+ */
+
+export const ADMIN_SYSTEM_SUMMARY_DTO_FIELDS = Object.freeze([
+  'generatedAt',
+  'totalUsers',
+  'totalWorkspaces',
+  'totalSessions',
+  'totalRuns',
+  'totalArtifacts',
+  'totalKnowledgeSources',
+  'configuredIntegrationCount',
+  'healthyIntegrationCount',
+  'integrationCount',
+  'workflowRuntimeMode',
+  'analyticsProvider',
+]);
+
+/**
+ * @param {Partial<AdminSystemSummaryDTO>} [overrides={}]
+ * @returns {AdminSystemSummaryDTO}
+ */
+export function createAdminSystemSummaryDTO(overrides = {}) {
+  return {
+    generatedAt: null,
+    totalUsers: null,
+    totalWorkspaces: null,
+    totalSessions: null,
+    totalRuns: null,
+    totalArtifacts: null,
+    totalKnowledgeSources: null,
+    configuredIntegrationCount: null,
+    healthyIntegrationCount: null,
+    integrationCount: null,
+    workflowRuntimeMode: null,
+    analyticsProvider: null,
+    ...overrides,
+  };
+}
+
+/**
+ * @typedef {Object} AnalyticsEventBatchRequest
+ * @property {Array<AnalyticsEventRequest>} events
+ */
+
+export const ANALYTICS_EVENT_BATCH_REQUEST_FIELDS = Object.freeze([
+  'events',
+]);
+
+/**
+ * @param {Partial<AnalyticsEventBatchRequest>} [overrides={}]
+ * @returns {AnalyticsEventBatchRequest}
+ */
+export function createAnalyticsEventBatchRequest(overrides = {}) {
+  return {
+    events: [],
+    ...overrides,
+  };
+}
+
+/**
+ * @typedef {Object} AnalyticsEventRequest
+ * @property {string|null} eventName
+ * @property {string|null} userId
+ * @property {Record<string, unknown>} properties
+ * @property {string|null} occurredAt
+ */
+
+export const ANALYTICS_EVENT_REQUEST_FIELDS = Object.freeze([
+  'eventName',
+  'userId',
+  'properties',
+  'occurredAt',
+]);
+
+/**
+ * @param {Partial<AnalyticsEventRequest>} [overrides={}]
+ * @returns {AnalyticsEventRequest}
+ */
+export function createAnalyticsEventRequest(overrides = {}) {
+  return {
+    eventName: null,
+    userId: null,
+    properties: null,
+    occurredAt: null,
+    ...overrides,
+  };
+}
+
+/**
+ * @typedef {Object} AnalyticsIngestResponseDTO
+ * @property {string|null} message
+ * @property {number|null} acceptedCount
+ * @property {string|null} providerName
+ */
+
+export const ANALYTICS_INGEST_RESPONSE_DTO_FIELDS = Object.freeze([
+  'message',
+  'acceptedCount',
+  'providerName',
+]);
+
+/**
+ * @param {Partial<AnalyticsIngestResponseDTO>} [overrides={}]
+ * @returns {AnalyticsIngestResponseDTO}
+ */
+export function createAnalyticsIngestResponseDTO(overrides = {}) {
+  return {
+    message: null,
+    acceptedCount: null,
+    providerName: null,
+    ...overrides,
+  };
+}
+
+/**
  * @typedef {Object} ArtifactContentDTO
  * @property {number|null} artifactId
  * @property {string|null} name
@@ -975,6 +1159,11 @@ export const CONTRACT_MODEL_NAMES = Object.freeze([
   'SmsCodeRequest',
   'SmsLoginRequest',
   'UserDTO',
+  'AdminRunSummaryDTO',
+  'AdminSystemSummaryDTO',
+  'AnalyticsEventBatchRequest',
+  'AnalyticsEventRequest',
+  'AnalyticsIngestResponseDTO',
   'ArtifactContentDTO',
   'ArtifactDTO',
   'IntegrationStatusDTO',
@@ -1007,6 +1196,11 @@ export const CONTRACT_MODEL_FACTORIES = Object.freeze({
   SmsCodeRequest: createSmsCodeRequest,
   SmsLoginRequest: createSmsLoginRequest,
   UserDTO: createUserDTO,
+  AdminRunSummaryDTO: createAdminRunSummaryDTO,
+  AdminSystemSummaryDTO: createAdminSystemSummaryDTO,
+  AnalyticsEventBatchRequest: createAnalyticsEventBatchRequest,
+  AnalyticsEventRequest: createAnalyticsEventRequest,
+  AnalyticsIngestResponseDTO: createAnalyticsIngestResponseDTO,
   ArtifactContentDTO: createArtifactContentDTO,
   ArtifactDTO: createArtifactDTO,
   IntegrationStatusDTO: createIntegrationStatusDTO,

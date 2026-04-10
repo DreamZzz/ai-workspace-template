@@ -63,7 +63,7 @@ const LoginScreen = ({ navigation }) => {
     }
   };
 
-  const persistAuth = async (payload) => {
+  const persistAuth = async (payload, mode) => {
     const { token, id, username, displayName, email, phone: userPhone, avatarUrl } = payload;
     await login(
       {
@@ -74,7 +74,8 @@ const LoginScreen = ({ navigation }) => {
         phone: userPhone,
         avatarUrl,
       },
-      token
+      token,
+      { mode }
     );
   };
 
@@ -99,7 +100,7 @@ const LoginScreen = ({ navigation }) => {
       );
       setCaptcha(null);
       setCaptchaCode('');
-      await persistAuth(response.data);
+      await persistAuth(response.data, LOGIN_MODES.password);
     } catch (error) {
       const responseData = error.response?.data;
 
@@ -166,7 +167,7 @@ const LoginScreen = ({ navigation }) => {
     setLoading(true);
     try {
       const response = await authAPI.loginWithSms(phone.trim(), smsCode.trim());
-      await persistAuth(response.data);
+      await persistAuth(response.data, LOGIN_MODES.sms);
     } catch (error) {
       Alert.alert('登录失败', getRequestErrorMessage(error, '服务器异常，请稍后重试'));
     } finally {
@@ -185,7 +186,7 @@ const LoginScreen = ({ navigation }) => {
     setLoading(true);
     try {
       const response = await authAPI.demoLogin();
-      await persistAuth(response.data);
+      await persistAuth(response.data, 'demo');
     } catch (error) {
       Alert.alert('测试模式登录失败', getResponseErrorMessage(error, '测试模式暂不可用，请稍后重试'));
     } finally {
@@ -286,21 +287,21 @@ const LoginScreen = ({ navigation }) => {
                 </View>
 
                 <View style={styles.inputContainer}>
-                  <Text style={styles.label}>验证码</Text>
-                  <View style={styles.codeRow}>
+                  <Text style={styles.label}>短信验证码</Text>
+                  <View style={styles.smsRow}>
                     <TextInput
-                      style={[styles.input, styles.codeInput]}
-                      placeholder="请输入验证码"
+                      style={[styles.input, styles.smsInput]}
+                      placeholder="请输入短信验证码"
                       value={smsCode}
                       onChangeText={setSmsCode}
                       keyboardType="number-pad"
                     />
                     <TouchableOpacity
-                      style={[styles.codeButton, (sendingCode || countdown > 0) && styles.buttonDisabled]}
+                      style={[styles.smsButton, (sendingCode || countdown > 0) && styles.smsButtonDisabled]}
                       onPress={handleSendSmsCode}
                       disabled={sendingCode || countdown > 0}
                     >
-                      <Text style={styles.codeButtonText}>
+                      <Text style={styles.smsButtonText}>
                         {countdown > 0 ? `${countdown}s` : sendingCode ? '发送中...' : '发送验证码'}
                       </Text>
                     </TouchableOpacity>
@@ -310,29 +311,29 @@ const LoginScreen = ({ navigation }) => {
             )}
 
             <TouchableOpacity
-              style={[styles.primaryButton, loading && styles.buttonDisabled]}
+              style={[styles.loginButton, loading && styles.loginButtonDisabled]}
               onPress={handleLogin}
               disabled={loading}
             >
-              <Text style={styles.primaryButtonText}>{loading ? '登录中...' : '登录'}</Text>
+              <Text style={styles.loginButtonText}>{loading ? '登录中...' : '登录'}</Text>
             </TouchableOpacity>
 
             {demoTestLoginEnabled ? (
               <TouchableOpacity
-                style={[styles.secondaryButton, loading && styles.buttonDisabled]}
+                style={[styles.demoButton, loading && styles.demoButtonDisabled]}
                 onPress={handleDemoLogin}
                 disabled={loading}
               >
-                <Text style={styles.secondaryButtonText}>测试模式免密登录</Text>
+                <Text style={styles.demoButtonText}>测试模式免密登录</Text>
               </TouchableOpacity>
             ) : null}
 
-            <View style={styles.footerLinks}>
+            <View style={styles.footerActions}>
               <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-                <Text style={styles.footerLink}>注册新账号</Text>
+                <Text style={styles.footerLink}>还没有账号？去注册</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
-                <Text style={styles.footerLink}>找回密码</Text>
+                <Text style={styles.footerLink}>忘记密码</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -345,150 +346,159 @@ const LoginScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F3F5F7',
+    backgroundColor: '#F6F8FB',
   },
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingVertical: 24,
+    paddingHorizontal: 24,
+    paddingVertical: 32,
   },
   formContainer: {
-    paddingHorizontal: 28,
-    paddingVertical: 40,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 28,
+    padding: 24,
+    shadowColor: '#17324D',
+    shadowOpacity: 0.08,
+    shadowOffset: { width: 0, height: 10 },
+    shadowRadius: 30,
+    elevation: 6,
   },
   title: {
-    fontSize: 34,
+    fontSize: 32,
     fontWeight: '700',
-    color: '#16324F',
-    marginBottom: 10,
-    textAlign: 'center',
+    color: '#17324D',
   },
   subtitle: {
+    marginTop: 10,
+    color: '#5A6B7D',
     fontSize: 16,
-    color: '#48607A',
-    marginBottom: 12,
-    textAlign: 'center',
-    lineHeight: 24,
+    lineHeight: 22,
   },
   demoHint: {
-    color: '#7A3E10',
-    backgroundColor: '#FFF3E7',
-    borderRadius: 14,
+    marginTop: 14,
+    color: '#915300',
+    backgroundColor: '#FFF4E5',
+    borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 12,
     lineHeight: 20,
-    marginBottom: 26,
   },
   modeSwitcher: {
     flexDirection: 'row',
-    backgroundColor: '#E4EAF0',
-    borderRadius: 14,
+    backgroundColor: '#EEF3F8',
+    borderRadius: 16,
     padding: 4,
-    marginBottom: 24,
+    marginTop: 22,
+    marginBottom: 20,
   },
   modeButton: {
     flex: 1,
-    borderRadius: 10,
+    borderRadius: 12,
     paddingVertical: 11,
     alignItems: 'center',
   },
   modeButtonActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#17324D',
   },
   modeButtonText: {
-    color: '#5C6F82',
+    color: '#5A6B7D',
     fontWeight: '600',
   },
   modeButtonTextActive: {
-    color: '#16324F',
+    color: '#FFFFFF',
   },
   inputContainer: {
-    marginBottom: 18,
+    marginBottom: 16,
   },
   label: {
-    fontSize: 14,
-    color: '#425466',
-    marginBottom: 8,
+    color: '#17324D',
     fontWeight: '600',
+    marginBottom: 8,
   },
   input: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-    fontSize: 16,
-    color: '#1C2C3A',
+    backgroundColor: '#F7FAFC',
     borderWidth: 1,
-    borderColor: '#D8E1EA',
+    borderColor: '#D9E2EC',
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 16,
+    color: '#17324D',
   },
   captchaRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   captchaImage: {
-    width: 116,
-    height: 46,
-    borderRadius: 10,
+    width: 120,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#F3F5F7',
     marginRight: 12,
-    backgroundColor: '#E9EEF2',
   },
   captchaInput: {
     flex: 1,
   },
-  codeRow: {
+  smsRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  codeInput: {
+  smsInput: {
     flex: 1,
-    marginRight: 10,
+    marginRight: 12,
   },
-  codeButton: {
-    backgroundColor: '#16324F',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
+  smsButton: {
+    backgroundColor: '#E7EEF6',
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
   },
-  codeButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+  smsButtonDisabled: {
+    opacity: 0.6,
   },
-  primaryButton: {
-    backgroundColor: '#16324F',
-    borderRadius: 14,
-    paddingVertical: 15,
+  smsButtonText: {
+    color: '#1E4A72',
+    fontWeight: '700',
+  },
+  loginButton: {
+    backgroundColor: '#17324D',
+    borderRadius: 18,
+    paddingVertical: 16,
     alignItems: 'center',
-    marginTop: 4,
+    marginTop: 6,
   },
-  primaryButtonText: {
+  loginButtonDisabled: {
+    opacity: 0.7,
+  },
+  loginButtonText: {
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700',
   },
-  secondaryButton: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+  demoButton: {
+    marginTop: 12,
+    borderRadius: 18,
     paddingVertical: 15,
     alignItems: 'center',
-    marginTop: 12,
+    backgroundColor: '#EDF6FF',
     borderWidth: 1,
-    borderColor: '#D8E1EA',
+    borderColor: '#BCD8F5',
   },
-  secondaryButtonText: {
-    color: '#16324F',
-    fontSize: 15,
-    fontWeight: '600',
+  demoButtonDisabled: {
+    opacity: 0.7,
   },
-  buttonDisabled: {
-    opacity: 0.6,
+  demoButtonText: {
+    color: '#1C5B8C',
+    fontWeight: '700',
   },
-  footerLinks: {
+  footerActions: {
+    marginTop: 22,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 28,
   },
   footerLink: {
-    color: '#49648C',
+    color: '#1E4A72',
     fontWeight: '600',
   },
 });

@@ -88,7 +88,8 @@ describe('LoginScreen', () => {
         phone: '',
         avatarUrl: '',
       },
-      'demo-token'
+      'demo-token',
+      { mode: 'demo' }
     );
     expect(navigation.navigate).not.toHaveBeenCalled();
   });

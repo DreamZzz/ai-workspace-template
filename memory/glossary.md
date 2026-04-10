@@ -1,7 +1,7 @@
 # 术语表
 
 - `contexts`
-  后端业务上下文目录，当前默认包括 `account / workspace / session / workflow / artifact / knowledge / integration`。
+  后端业务上下文目录，当前默认包括 `account / workspace / session / workflow / artifact / knowledge / integration / analytics / admin`。
 - `platform`
   后端通用层，承载 config / security / provider。
 - `shared`
@@ -18,5 +18,9 @@
   上传文件、生成结果与可回溯的产物元数据。
 - `integration`
   一组 capability/provider 的配置状态与健康状态视图。
+- `analytics`
+  平台统一埋点入口与事件投递能力。
+- `admin/debug`
+  给内部调试面和未来 Web 控制台使用的后端聚合接口层。
 - `feature`
   前端能力模块出口，当前默认包括 `auth / workspace / assistant / workflow / artifact / knowledge / integrations / settings`。

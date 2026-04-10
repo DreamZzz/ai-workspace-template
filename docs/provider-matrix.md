@@ -10,5 +10,9 @@
 | AI Image | `APP_AI_IMAGE_PROVIDER` | `disabled` | `openai-compatible` | 首版默认关闭 |
 | Knowledge Retrieval | `APP_KNOWLEDGE_RETRIEVAL_PROVIDER` | `database` | `pgvector` | 默认数据库检索，可升级向量检索 |
 | Vector Store | `APP_VECTOR_PROVIDER` | `pgvector` | `disabled` | 作为能力位暴露 |
+| Analytics Sink | `APP_ANALYTICS_PROVIDER` | `log` | `noop`, `http` | 失败只写 warn，不阻断主链路 |
+| Analytics Endpoint | `APP_ANALYTICS_HTTP_ENDPOINT` | 空 | 实际 HTTP sink | 仅 `http` provider 需要 |
+| Admin Debug | `APP_ADMIN_DEBUG_ENABLED` | `false` | `true` | `local/dev` 可通过 bypass 开启 `/api/v1/admin/*` |
+| Admin Secret | `APP_ADMIN_SECRET` | 空 | 自定义 secret | 非 bypass 环境访问 admin API 必需 |
 | Redis | `SPRING_DATA_REDIS_HOST` | 空 | 实际主机 | 未配置时 integrations 显示 disabled |
 | RabbitMQ | `SPRING_RABBITMQ_HOST` | 空 | 实际主机 | 未配置时 integrations 显示 disabled |

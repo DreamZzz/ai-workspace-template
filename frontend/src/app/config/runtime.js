@@ -8,6 +8,9 @@ const DEFAULT_CONFIG = {
   apiBaseUrl: Platform.OS === 'ios' ? 'http://127.0.0.1:18080' : 'http://10.0.2.2:8080',
   proxyTarget: 'http://127.0.0.1:8080',
   demoTestLoginEnabled: true,
+  analyticsProvider: 'log',
+  analyticsEndpoint: '',
+  adminDebugEnabled: false,
 };
 
 let generatedConfig = null;

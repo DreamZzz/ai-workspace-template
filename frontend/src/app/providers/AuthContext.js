@@ -1,33 +1,34 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { registerUnauthorizedHandler } from '../../shared/api/client';
+import {
+  clearStoredAuth,
+  registerUnauthorizedHandler,
+} from '../../shared/api/client';
+import { EVENTS, useAnalytics } from '../../shared/analytics';
 
 const AuthContext = createContext({});
 
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
+  const analytics = useAnalytics();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState(null);
 
-  useEffect(() => {
-    // Check for stored token on app start
-    loadStoredToken();
+  const clearSessionState = useCallback(() => {
+    setToken(null);
+    setUser(null);
   }, []);
 
-  useEffect(() => {
-    registerUnauthorizedHandler(() => {
-      setToken(null);
-      setUser(null);
-    });
-
-    return () => {
-      registerUnauthorizedHandler(null);
-    };
-  }, []);
-
-  const loadStoredToken = async () => {
+  const loadStoredToken = useCallback(async () => {
     try {
       const storedToken = await AsyncStorage.getItem('auth_token');
       const storedUser = await AsyncStorage.getItem('user');
@@ -37,7 +38,6 @@ export const AuthProvider = ({ children }) => {
           setUser(JSON.parse(storedUser));
         } catch (parseError) {
           console.error('Error parsing stored user:', parseError);
-          // Clear corrupted data
           await AsyncStorage.removeItem('user');
         }
       }
@@ -46,32 +46,54 @@ export const AuthProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const login = async (userData, authToken) => {
+  useEffect(() => {
+    loadStoredToken();
+  }, [loadStoredToken]);
+
+  useEffect(() => {
+    registerUnauthorizedHandler(async () => {
+      clearSessionState();
+      await analytics.reset();
+    });
+
+    return () => {
+      registerUnauthorizedHandler(null);
+    };
+  }, [analytics, clearSessionState]);
+
+  const login = useCallback(async (userData, authToken, options = {}) => {
     try {
       await AsyncStorage.setItem('auth_token', authToken);
       await AsyncStorage.setItem('user', JSON.stringify(userData));
       setToken(authToken);
       setUser(userData);
+      await analytics.identify(userData?.id, {
+        username: userData?.username || '',
+        email: userData?.email || '',
+      });
+      await analytics.track(EVENTS.AUTH_LOGIN, {
+        loginMethod: options.mode || 'password',
+        userId: userData?.id ?? null,
+      });
     } catch (error) {
       console.error('Error saving auth:', error);
       throw error;
     }
-  };
+  }, [analytics]);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
-      await AsyncStorage.removeItem('auth_token');
-      await AsyncStorage.removeItem('user');
-      setToken(null);
-      setUser(null);
+      await clearStoredAuth();
+      clearSessionState();
+      await analytics.reset();
     } catch (error) {
       console.error('Error clearing auth:', error);
     }
-  };
+  }, [analytics, clearSessionState]);
 
-  const updateUser = async (userData) => {
+  const updateUser = useCallback(async (userData) => {
     try {
       const nextUser = { ...(user || {}), ...(userData || {}) };
       await AsyncStorage.setItem('user', JSON.stringify(nextUser));
@@ -79,9 +101,9 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       console.error('Error updating user:', error);
     }
-  };
+  }, [user]);
 
-  const value = {
+  const value = useMemo(() => ({
     user,
     token,
     loading,
@@ -89,7 +111,7 @@ export const AuthProvider = ({ children }) => {
     logout,
     updateUser,
     isAuthenticated: !!token,
-  };
+  }), [user, token, loading, login, logout, updateUser]);
 
   return (
     <AuthContext.Provider value={value}>

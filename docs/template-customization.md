@@ -8,9 +8,10 @@
 ## 推荐定制顺序
 
 1. 改品牌：应用名、图标、bundle identifier、域名、默认文案。
-2. 改 provider：根据环境切换 artifact / AI / 短信 / 邮件 / knowledge provider。
+2. 改 provider：根据环境切换 artifact / AI / 短信 / 邮件 / knowledge / analytics provider。
 3. 改 workflow：新增或替换内置 workflow 模板与输入输出结构。
-4. 改业务壳：在移动端新增行业 feature 或替换现有工作台入口。
+4. 改调试面：决定是否保留 `admin/debug`、本地 bypass 和 release 验收门。
+5. 改业务壳：在移动端新增行业 feature 或替换现有工作台入口。
 
 ## 不建议的做法
 

@@ -9,5 +9,6 @@ import java.util.Optional;
 public interface WorkflowRunRepository extends JpaRepository<WorkflowRun, Long> {
     List<WorkflowRun> findAllByOwnerIdOrderByCreatedAtDesc(Long ownerId);
     List<WorkflowRun> findAllByOwnerIdAndSessionIdOrderByCreatedAtDesc(Long ownerId, Long sessionId);
+    List<WorkflowRun> findTop100ByOrderByCreatedAtDesc();
     Optional<WorkflowRun> findByIdAndOwnerId(Long id, Long ownerId);
 }

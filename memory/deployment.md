@@ -7,7 +7,7 @@
 - 默认 artifact 存储：本地文件系统
 - 当前 workflow 运行时：持久化事件 + in-process async
 - 可选中间件：Redis、RabbitMQ
-- 可选外部 provider：OpenAI 兼容 API、OSS、SMTP、阿里云短信
+- 可选外部 provider：OpenAI 兼容 API、OSS、SMTP、阿里云短信、HTTP analytics sink
 
 ## 默认入口
 
@@ -31,13 +31,20 @@
 - `SPRING_RABBITMQ_HOST`
 - `SPRING_RABBITMQ_PORT`
 
-### 认证与测试模式
+### 认证、调试与测试模式
 
 - `APP_JWT_SECRET`
 - `APP_DEMO_TEST_LOGIN_ENABLED`
 - `APP_DEMO_TEST_LOGIN_USERNAME`
 - `APP_AUTH_SMS_PROVIDER`
 - `APP_AUTH_PASSWORD_RESET_PROVIDER`
+- `APP_ADMIN_SECRET`
+- `APP_ADMIN_DEBUG_ENABLED`
+
+`APP_ADMIN_SECRET` 用于保护 `/api/v1/admin/*` 聚合调试接口。
+如果未配置 secret，则只有在 `local/dev` profile 且 `APP_ADMIN_DEBUG_ENABLED=true` 时允许访问。
+当前仓库提供了 `application-local.properties`，因此本地 `./start.sh local` 会默认允许已登录用户访问 admin/debug API，方便后续接 Web 控制台。
+前端运行时则由 `frontend/scripts/write-runtime-config.js` 生成 `runtime.generated.js`，当前会把 `analyticsProvider / analyticsEndpoint / adminDebugEnabled` 一并写入移动端壳层。
 
 ### Workflow / AI / Knowledge
 
@@ -53,6 +60,19 @@
 
 - `APP_ARTIFACT_STORAGE_PROVIDER`
 - `ALIYUN_OSS_*`
+
+### Analytics / Observability
+
+- `APP_ANALYTICS_PROVIDER`
+- `APP_ANALYTICS_HTTP_ENDPOINT`
+- `APP_ANALYTICS_HTTP_API_KEY`
+
+当前支持：
+- `log`
+- `noop`
+- `http`
+
+`http` provider 投递失败时只记 warn，不阻断登录、会话、run、knowledge 等主链路。
 
 ### CORS / 文档
 
@@ -80,6 +100,11 @@
   - `configured=false`
   - `healthy=true`
   - guidance 会说明已回退到 database
+- `APP_ANALYTICS_PROVIDER=http` 但 `APP_ANALYTICS_HTTP_ENDPOINT` 未配置
+  - `providerName=http`
+  - `configured=false`
+  - `healthy=true`
+  - guidance 会说明当前仍会吞掉 analytics 失败，不影响主链路
 
 ## 本地推荐策略
 
@@ -89,12 +114,13 @@
 - `APP_ARTIFACT_STORAGE_PROVIDER` 默认保留 `local`。
 - `APP_KNOWLEDGE_RETRIEVAL_PROVIDER` 默认保留 `database`；如果显式切到 `pgvector` 等 provider，但运行时实现不可用，会自动回退到 `database`。
 - 如果显式选择 `APP_ARTIFACT_STORAGE_PROVIDER=oss`，但 `ALIYUN_OSS_*` 未配齐，artifact 运行时会自动回退到 `local`。
+- `APP_ANALYTICS_PROVIDER` 默认保留 `log`，本地无需额外 sink 就能验证事件不会阻断 UI 或 API。
 
 ## 验收建议
 
 本地最小验收链路：
 
-`captcha -> demo-login -> workspace -> session -> run -> artifacts -> knowledge -> integrations`
+`captcha -> demo-login -> workspace -> session -> run -> run stream -> artifacts -> artifact content -> knowledge -> integrations -> admin/debug`
 
 若 smoke 失败，优先检查：
 
@@ -102,3 +128,5 @@
 - `backend/sql/bootstrap.sql` 是否已执行
 - `backend/sql/seed-demo.sql` 是否已执行
 - `APP_JWT_SECRET`、数据库连接参数是否被错误覆盖
+- `APP_ADMIN_SECRET` / `APP_ADMIN_DEBUG_ENABLED` 是否与当前 profile 对齐
+- `frontend/start.sh local` 拉起后 `http://127.0.0.1:8081/status` 是否可返回 `packager-status:running`

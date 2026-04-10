@@ -5,6 +5,7 @@
 - v2 默认契约统一走 `/api/v1/*`。
 - 前端统一通过 feature API facade 或 `frontend/src/shared/api/client.js` 访问后端。
 - DTO 是对外契约源，前端模型与 Swift Codable 由脚本生成，不手工维护接口模型。
+- XHR 与 SSE 都会注入 `X-Request-ID`，用于串联请求日志、workflow event 与 analytics event。
 
 ## 已实测可用的主路径
 
@@ -26,6 +27,13 @@
 - `POST /api/v1/knowledge/sources`
 - `POST /api/v1/knowledge/query`
 - `GET /api/v1/integrations`
+- `POST /api/v1/analytics/events`
+- `POST /api/v1/analytics/events/batch`
+- `GET /api/v1/admin/system/summary`
+- `GET /api/v1/admin/integrations/status`
+- `GET /api/v1/admin/workflows/recent-runs`
+- `GET /api/v1/admin/knowledge/sources`
+- `GET /api/v1/admin/artifacts/recent`
 
 ## 认证与调用方式
 
@@ -42,7 +50,12 @@
   - `/api/v1/artifacts/**`
   - `/api/v1/knowledge/**`
   - `/api/v1/integrations`
+  - `/api/v1/analytics/**`
+  - `/api/v1/admin/**`
 - 登录成功返回 `AuthResponse`，后续统一使用 `Authorization: Bearer <token>`。
+- admin/debug 接口除了 Bearer token，还要求：
+  - `X-Admin-Secret: <secret>`，或
+  - 当前环境是 `local/dev` 且 `admin debug bypass` 已启用。
 
 ## v2 主链路约束
 
@@ -75,6 +88,24 @@
   - `POST /api/v1/knowledge/sources` 当前会走 ingest pipeline：资料落库、chunk 生成、再把 source 状态推进到 `READY`。
   - `POST /api/v1/knowledge/query` 现在通过 retrieval registry 选择 provider，默认使用 `database`。
   - 当 `app.knowledge.retrieval.provider` 指向未知或当前不可用的 provider 时，运行时会回退到 `database`，保证知识问答主链不断裂。
+- `analytics`
+  - `POST /api/v1/analytics/events` 接收单条事件；`POST /api/v1/analytics/events/batch` 接收批量事件。
+  - 当前 provider 支持 `log / noop / http`。
+  - analytics sender 失败只写 warn，不应阻断登录、会话、run、artifact、knowledge 等主链路。
+  - 当前前端已统一接入的最小平台事件集：
+    - `auth_login`
+    - `workspace_open`
+    - `session_create`
+    - `run_create`
+    - `run_complete`
+    - `run_fail`
+    - `artifact_open`
+    - `knowledge_query`
+- `admin/debug`
+  - 这一层是未来 Web 控制台的后端基础，现在先以 backend-only contract 交付。
+  - `GET /api/v1/admin/system/summary` 返回系统聚合摘要。
+  - `GET /api/v1/admin/integrations/status` 返回 capability 状态快照。
+  - `GET /api/v1/admin/workflows/recent-runs`、`/knowledge/sources`、`/artifacts/recent` 提供控制台最近数据面板基础接口。
 
 ## Provider / Integration 约束
 
@@ -94,6 +125,7 @@
 - `ai-text` 默认 `mock`
 - `knowledge-retrieval` 默认 `database`
 - `vector-store` 默认 `pgvector`
+- `analytics` 默认 `log`
 - `Redis` 和 `RabbitMQ` 未配置时会显示为 `disabled/unconfigured`
 
 当前 `/api/v1/integrations` 的状态由 integration contributor registry 聚合，不再由单个 service 分支拼装。
@@ -102,5 +134,6 @@
   表示“声明的真实 provider 未配好或不可用，但运行时已经回退到可工作的默认实现”。
   - 例如：`artifact-storage=oss` 但 OSS 凭据缺失时，active provider 会显示 `local`，同时 guidance 会提示已回退。
   - 例如：`knowledge-retrieval=pgvector` 但当前实现不可用时，active provider 会显示 `database`，同时 guidance 会提示已回退。
+  - 例如：`analytics=http` 但 endpoint 未配置时，provider 仍会吞掉失败，guidance 会提示当前只做本地/日志级观测。
 - `configured=false, healthy=false`
   表示该能力当前未启用或没有可工作的实际后端，如未配置的 Redis/RabbitMQ、显式开启但未配齐凭据的真实短信/邮件/AI provider。

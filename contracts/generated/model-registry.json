@@ -308,6 +308,173 @@
       ]
     },
     {
+      "className": "AdminRunSummaryDTO",
+      "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/admin/api/dto/AdminRunSummaryDTO.java",
+      "sourceHash": "2e2bc13faf16fc18b20193133c6631ca5c40b8b98cff631aabc8e5562a6e82b4",
+      "fields": [
+        {
+          "name": "id",
+          "javaType": "Long"
+        },
+        {
+          "name": "ownerId",
+          "javaType": "Long"
+        },
+        {
+          "name": "ownerUsername",
+          "javaType": "String"
+        },
+        {
+          "name": "workspaceId",
+          "javaType": "Long"
+        },
+        {
+          "name": "sessionId",
+          "javaType": "Long"
+        },
+        {
+          "name": "workflowType",
+          "javaType": "String"
+        },
+        {
+          "name": "status",
+          "javaType": "String"
+        },
+        {
+          "name": "summary",
+          "javaType": "String"
+        },
+        {
+          "name": "error",
+          "javaType": "String"
+        },
+        {
+          "name": "startedAt",
+          "javaType": "LocalDateTime"
+        },
+        {
+          "name": "completedAt",
+          "javaType": "LocalDateTime"
+        },
+        {
+          "name": "createdAt",
+          "javaType": "LocalDateTime"
+        },
+        {
+          "name": "updatedAt",
+          "javaType": "LocalDateTime"
+        }
+      ]
+    },
+    {
+      "className": "AdminSystemSummaryDTO",
+      "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/admin/api/dto/AdminSystemSummaryDTO.java",
+      "sourceHash": "0f74f1e5205f038e0422f9d1324c8ce9b03e2b9010034d9d7a43e65d72cc286c",
+      "fields": [
+        {
+          "name": "generatedAt",
+          "javaType": "LocalDateTime"
+        },
+        {
+          "name": "totalUsers",
+          "javaType": "Long"
+        },
+        {
+          "name": "totalWorkspaces",
+          "javaType": "Long"
+        },
+        {
+          "name": "totalSessions",
+          "javaType": "Long"
+        },
+        {
+          "name": "totalRuns",
+          "javaType": "Long"
+        },
+        {
+          "name": "totalArtifacts",
+          "javaType": "Long"
+        },
+        {
+          "name": "totalKnowledgeSources",
+          "javaType": "Long"
+        },
+        {
+          "name": "configuredIntegrationCount",
+          "javaType": "Integer"
+        },
+        {
+          "name": "healthyIntegrationCount",
+          "javaType": "Integer"
+        },
+        {
+          "name": "integrationCount",
+          "javaType": "Integer"
+        },
+        {
+          "name": "workflowRuntimeMode",
+          "javaType": "String"
+        },
+        {
+          "name": "analyticsProvider",
+          "javaType": "String"
+        }
+      ]
+    },
+    {
+      "className": "AnalyticsEventBatchRequest",
+      "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/analytics/api/dto/AnalyticsEventBatchRequest.java",
+      "sourceHash": "533613ead08928467555e4e25fabd371cf8be062f8ef9b4f95b7cbac5b297172",
+      "fields": [
+        {
+          "name": "events",
+          "javaType": "List<AnalyticsEventRequest>"
+        }
+      ]
+    },
+    {
+      "className": "AnalyticsEventRequest",
+      "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/analytics/api/dto/AnalyticsEventRequest.java",
+      "sourceHash": "d5e591a0c49d69de628b8fcb159427ce80998554bcffc46f5f80032b810bdb37",
+      "fields": [
+        {
+          "name": "eventName",
+          "javaType": "String"
+        },
+        {
+          "name": "userId",
+          "javaType": "String"
+        },
+        {
+          "name": "properties",
+          "javaType": "Map<String, Object>"
+        },
+        {
+          "name": "occurredAt",
+          "javaType": "LocalDateTime"
+        }
+      ]
+    },
+    {
+      "className": "AnalyticsIngestResponseDTO",
+      "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/analytics/api/dto/AnalyticsIngestResponseDTO.java",
+      "sourceHash": "45a3be1677f359554cdd064efc4932df775a2570bb52ac7d3d32a6253ed071c4",
+      "fields": [
+        {
+          "name": "message",
+          "javaType": "String"
+        },
+        {
+          "name": "acceptedCount",
+          "javaType": "Integer"
+        },
+        {
+          "name": "providerName",
+          "javaType": "String"
+        }
+      ]
+    },
+    {
       "className": "ArtifactContentDTO",
       "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/artifact/api/dto/ArtifactContentDTO.java",
       "sourceHash": "897c3bc56f91e3a1da49f1a848b3f257c05d98e883d9abc5b8c4f84359ed9a13",

@@ -7,6 +7,7 @@ import java.util.List;
 
 public interface KnowledgeSourceRepository extends JpaRepository<KnowledgeSource, Long> {
     List<KnowledgeSource> findAllByWorkspaceIdOrderByUpdatedAtDesc(Long workspaceId);
+    List<KnowledgeSource> findTop100ByOrderByUpdatedAtDesc();
 
     java.util.Optional<KnowledgeSource> findByIdAndUserId(Long id, Long userId);
 }

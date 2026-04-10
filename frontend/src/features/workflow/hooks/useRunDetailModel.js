@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { EVENTS, useAnalytics } from '../../../shared/analytics';
 import { normalizeRun, normalizeRunEvent, workflowAPI } from '../api';
 
 const TERMINAL_STATUSES = ['COMPLETED', 'FAILED', 'CANCELLED'];
@@ -26,6 +27,8 @@ const mergeRunEvent = (currentRun, event) => {
 };
 
 export default function useRunDetailModel(runId) {
+  const analytics = useAnalytics();
+  const trackedTerminalEventRef = useRef(new Set());
   const [run, setRun] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -55,6 +58,36 @@ export default function useRunDetailModel(runId) {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (!run?.id || !TERMINAL_STATUSES.includes(run.status)) {
+      return;
+    }
+
+    const terminalKey = `${run.id}:${run.status}`;
+    if (trackedTerminalEventRef.current.has(terminalKey)) {
+      return;
+    }
+    trackedTerminalEventRef.current.add(terminalKey);
+
+    if (run.status === 'COMPLETED') {
+      analytics.track(EVENTS.RUN_COMPLETE, {
+        runId: run.id,
+        workflowType: run.workflowType,
+        artifactCount: Array.isArray(run.artifacts) ? run.artifacts.length : 0,
+        eventCount: Array.isArray(run.events) ? run.events.length : 0,
+      });
+      return;
+    }
+
+    if (run.status === 'FAILED') {
+      analytics.track(EVENTS.RUN_FAIL, {
+        runId: run.id,
+        workflowType: run.workflowType,
+        error: run.error || '',
+      });
+    }
+  }, [analytics, run]);
 
   useEffect(() => {
     if (!run || TERMINAL_STATUSES.includes(run.status)) {
