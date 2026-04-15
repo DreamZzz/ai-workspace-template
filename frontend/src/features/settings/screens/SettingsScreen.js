@@ -7,10 +7,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import EntitlementSummaryCard from '../../entitlements/components/EntitlementSummaryCard';
 import useSettingsModel from '../hooks/useSettingsModel';
 
 export default function SettingsScreen({ navigation }) {
-  const { user, workspace, loading, environment, demoModeEnabled, logout } = useSettingsModel();
+  const { user, workspace, entitlement, loading, environment, demoModeEnabled, logout } = useSettingsModel();
 
   const handleLogout = () => {
     Alert.alert('确认退出', '确定要退出当前账号吗？', [
@@ -46,6 +47,8 @@ export default function SettingsScreen({ navigation }) {
         <Text style={styles.cardText}>{workspace?.name || '默认个人工作台'}</Text>
         <Text style={styles.cardMeta}>环境：{environment} · Demo 免密：{demoModeEnabled ? '开启' : '关闭'}</Text>
       </View>
+
+      <EntitlementSummaryCard entitlement={entitlement} title="运行额度" compact />
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>演示说明</Text>

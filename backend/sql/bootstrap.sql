@@ -59,6 +59,11 @@ CREATE TABLE IF NOT EXISTS workflow_runs (
     input_json TEXT,
     summary TEXT,
     error_message TEXT,
+    execution_mode VARCHAR(32) NOT NULL DEFAULT 'INLINE',
+    task_state VARCHAR(32),
+    request_id VARCHAR(80),
+    current_phase VARCHAR(80),
+    blocking_reason VARCHAR(80),
     started_at TIMESTAMP,
     completed_at TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -74,7 +79,26 @@ CREATE TABLE IF NOT EXISTS workflow_events (
     message TEXT,
     delta_json TEXT,
     output_json TEXT,
+    request_id VARCHAR(80),
+    phase VARCHAR(80),
+    task_state VARCHAR(32),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS workflow_tasks (
+    id BIGSERIAL PRIMARY KEY,
+    run_id BIGINT NOT NULL REFERENCES workflow_runs(id) ON DELETE CASCADE,
+    task_type VARCHAR(80) NOT NULL,
+    provider_name VARCHAR(80) NOT NULL,
+    task_state VARCHAR(32) NOT NULL,
+    external_task_id VARCHAR(120),
+    request_id VARCHAR(80),
+    phase VARCHAR(80),
+    attempt_count INTEGER NOT NULL DEFAULT 0,
+    last_polled_at TIMESTAMP,
+    error_message TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS artifacts (
@@ -116,6 +140,26 @@ CREATE TABLE IF NOT EXISTS knowledge_chunks (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS workspace_entitlements (
+    id BIGSERIAL PRIMARY KEY,
+    workspace_id BIGINT NOT NULL UNIQUE REFERENCES workspaces(id) ON DELETE CASCADE,
+    daily_quota INTEGER NOT NULL DEFAULT 10,
+    credit_balance INTEGER NOT NULL DEFAULT 0,
+    status VARCHAR(32) NOT NULL DEFAULT 'ACTIVE',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS workspace_daily_usage (
+    id BIGSERIAL PRIMARY KEY,
+    workspace_id BIGINT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    usage_date DATE NOT NULL,
+    used_count INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (workspace_id, usage_date)
+);
+
 ALTER TABLE IF EXISTS artifacts
     ADD COLUMN IF NOT EXISTS storage_provider VARCHAR(32);
 
@@ -142,6 +186,31 @@ ALTER TABLE IF EXISTS artifacts
 ALTER TABLE IF EXISTS artifacts
     ALTER COLUMN content_mode SET NOT NULL;
 
+ALTER TABLE IF EXISTS workflow_runs
+    ADD COLUMN IF NOT EXISTS execution_mode VARCHAR(32);
+ALTER TABLE IF EXISTS workflow_runs
+    ADD COLUMN IF NOT EXISTS task_state VARCHAR(32);
+ALTER TABLE IF EXISTS workflow_runs
+    ADD COLUMN IF NOT EXISTS request_id VARCHAR(80);
+ALTER TABLE IF EXISTS workflow_runs
+    ADD COLUMN IF NOT EXISTS current_phase VARCHAR(80);
+ALTER TABLE IF EXISTS workflow_runs
+    ADD COLUMN IF NOT EXISTS blocking_reason VARCHAR(80);
+UPDATE workflow_runs
+SET execution_mode = 'INLINE'
+WHERE execution_mode IS NULL OR execution_mode = '';
+ALTER TABLE IF EXISTS workflow_runs
+    ALTER COLUMN execution_mode SET DEFAULT 'INLINE';
+ALTER TABLE IF EXISTS workflow_runs
+    ALTER COLUMN execution_mode SET NOT NULL;
+
+ALTER TABLE IF EXISTS workflow_events
+    ADD COLUMN IF NOT EXISTS request_id VARCHAR(80);
+ALTER TABLE IF EXISTS workflow_events
+    ADD COLUMN IF NOT EXISTS phase VARCHAR(80);
+ALTER TABLE IF EXISTS workflow_events
+    ADD COLUMN IF NOT EXISTS task_state VARCHAR(32);
+
 CREATE INDEX IF NOT EXISTS idx_workspaces_owner_id ON workspaces(owner_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_owner_id ON workspace_sessions(owner_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_workspace_id ON workspace_sessions(workspace_id);
@@ -149,7 +218,11 @@ CREATE INDEX IF NOT EXISTS idx_session_entries_session_id ON session_entries(ses
 CREATE INDEX IF NOT EXISTS idx_workflow_runs_owner_id ON workflow_runs(owner_id);
 CREATE INDEX IF NOT EXISTS idx_workflow_runs_session_id ON workflow_runs(session_id);
 CREATE INDEX IF NOT EXISTS idx_workflow_events_run_id ON workflow_events(run_id);
+CREATE INDEX IF NOT EXISTS idx_workflow_tasks_run_id ON workflow_tasks(run_id);
+CREATE INDEX IF NOT EXISTS idx_workflow_tasks_state ON workflow_tasks(task_state);
 CREATE INDEX IF NOT EXISTS idx_artifacts_workspace_id ON artifacts(workspace_id);
 CREATE INDEX IF NOT EXISTS idx_artifacts_run_id ON artifacts(run_id);
 CREATE INDEX IF NOT EXISTS idx_knowledge_sources_workspace_id ON knowledge_sources(workspace_id);
 CREATE INDEX IF NOT EXISTS idx_knowledge_chunks_source_id ON knowledge_chunks(source_id);
+CREATE INDEX IF NOT EXISTS idx_workspace_entitlements_workspace_id ON workspace_entitlements(workspace_id);
+CREATE INDEX IF NOT EXISTS idx_workspace_daily_usage_workspace_id ON workspace_daily_usage(workspace_id);

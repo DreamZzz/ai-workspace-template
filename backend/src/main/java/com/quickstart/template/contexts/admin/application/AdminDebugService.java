@@ -7,6 +7,7 @@ import com.quickstart.template.contexts.artifact.api.dto.ArtifactDTO;
 import com.quickstart.template.contexts.artifact.application.ArtifactService;
 import com.quickstart.template.contexts.artifact.domain.Artifact;
 import com.quickstart.template.contexts.artifact.infrastructure.persistence.ArtifactRepository;
+import com.quickstart.template.contexts.entitlement.application.EntitlementService;
 import com.quickstart.template.contexts.integration.api.dto.IntegrationStatusDTO;
 import com.quickstart.template.contexts.integration.application.IntegrationService;
 import com.quickstart.template.contexts.knowledge.api.dto.KnowledgeSourceDTO;
@@ -15,6 +16,7 @@ import com.quickstart.template.contexts.knowledge.domain.KnowledgeSource;
 import com.quickstart.template.contexts.knowledge.infrastructure.persistence.KnowledgeSourceRepository;
 import com.quickstart.template.contexts.session.infrastructure.persistence.WorkspaceSessionRepository;
 import com.quickstart.template.contexts.workflow.domain.WorkflowRun;
+import com.quickstart.template.contexts.workflow.infrastructure.persistence.WorkflowTaskRepository;
 import com.quickstart.template.contexts.workflow.infrastructure.persistence.WorkflowRunRepository;
 import com.quickstart.template.contexts.workspace.infrastructure.persistence.WorkspaceRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,9 +34,11 @@ public class AdminDebugService {
     private final WorkflowRunRepository workflowRunRepository;
     private final ArtifactRepository artifactRepository;
     private final KnowledgeSourceRepository knowledgeSourceRepository;
+    private final WorkflowTaskRepository workflowTaskRepository;
     private final IntegrationService integrationService;
     private final ArtifactService artifactService;
     private final KnowledgeService knowledgeService;
+    private final EntitlementService entitlementService;
     private final String workflowRuntimeMode;
     private final String analyticsProvider;
 
@@ -45,9 +49,11 @@ public class AdminDebugService {
             WorkflowRunRepository workflowRunRepository,
             ArtifactRepository artifactRepository,
             KnowledgeSourceRepository knowledgeSourceRepository,
+            WorkflowTaskRepository workflowTaskRepository,
             IntegrationService integrationService,
             ArtifactService artifactService,
             KnowledgeService knowledgeService,
+            EntitlementService entitlementService,
             @Value("${app.workflow.runtime.mode:in-process}") String workflowRuntimeMode,
             @Value("${app.analytics.provider:log}") String analyticsProvider
     ) {
@@ -57,9 +63,11 @@ public class AdminDebugService {
         this.workflowRunRepository = workflowRunRepository;
         this.artifactRepository = artifactRepository;
         this.knowledgeSourceRepository = knowledgeSourceRepository;
+        this.workflowTaskRepository = workflowTaskRepository;
         this.integrationService = integrationService;
         this.artifactService = artifactService;
         this.knowledgeService = knowledgeService;
+        this.entitlementService = entitlementService;
         this.workflowRuntimeMode = workflowRuntimeMode;
         this.analyticsProvider = analyticsProvider;
     }
@@ -81,6 +89,12 @@ public class AdminDebugService {
         dto.setHealthyIntegrationCount((int) integrations.stream().filter(item -> Boolean.TRUE.equals(item.getHealthy())).count());
         dto.setWorkflowRuntimeMode(workflowRuntimeMode);
         dto.setAnalyticsProvider(analyticsProvider);
+        dto.setAnalyticsMode(analyticsProvider);
+        dto.setTotalWorkflowTasks(workflowTaskRepository.count());
+        dto.setFailedWorkflowTaskCount(workflowTaskRepository.countByTaskState("FAILED"));
+        dto.setQuotaBlockedCount(entitlementService.countBlockedWorkspaces());
+        dto.setDefaultDailyQuota(entitlementService.getDefaultFreeDailyQuota());
+        dto.setDefaultInitialCredits(entitlementService.getDefaultInitialCredits());
         return dto;
     }
 
@@ -124,6 +138,11 @@ public class AdminDebugService {
         dto.setStatus(run.getStatus());
         dto.setSummary(run.getSummary());
         dto.setError(run.getErrorMessage());
+        dto.setExecutionMode(run.getExecutionMode());
+        dto.setTaskState(run.getTaskState());
+        dto.setRequestId(run.getRequestId());
+        dto.setPhase(run.getCurrentPhase());
+        dto.setBlockingReason(run.getBlockingReason());
         dto.setStartedAt(run.getStartedAt());
         dto.setCompletedAt(run.getCompletedAt());
         dto.setCreatedAt(run.getCreatedAt());

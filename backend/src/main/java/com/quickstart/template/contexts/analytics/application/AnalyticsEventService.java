@@ -50,6 +50,19 @@ public class AnalyticsEventService {
         return response(events.size());
     }
 
+    public void recordInternal(String eventName, String userId, Map<String, Object> properties) {
+        try {
+            analyticsSender.track(new AnalyticsEvent(
+                    eventName,
+                    userId,
+                    properties == null ? Map.of() : properties,
+                    LocalDateTime.now()
+            ));
+        } catch (Exception exception) {
+            log.warn("[analytics] sender {} failed for internal event {}: {}", analyticsSender.providerName(), eventName, exception.getMessage());
+        }
+    }
+
     private AnalyticsIngestResponseDTO response(int acceptedCount) {
         AnalyticsIngestResponseDTO response = new AnalyticsIngestResponseDTO();
         response.setMessage("accepted");

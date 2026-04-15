@@ -10,12 +10,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { getRunReadableStatus } from '../../workflow/api';
 import useSessionDetailModel from '../hooks/useSessionDetailModel';
 
 const WORKFLOW_OPTIONS = [
   { type: 'assistant-chat', label: '助手会话' },
   { type: 'knowledge-query', label: '知识问答' },
   { type: 'artifact-processing', label: '产物处理' },
+  { type: 'async-artifact-generation', label: '异步产物' },
 ];
 
 const formatDateTime = (value) => {
@@ -55,10 +57,38 @@ export default function SessionDetailScreen({ navigation, route }) {
 
   const handleSend = async () => {
     try {
-      const run = await sendMessage();
-      navigation.navigate('RunDetail', { runId: run.id });
+      const result = await sendMessage();
+      if (result?.type === 'clarify') {
+        Alert.alert(
+          '继续执行前确认',
+          result.analysis?.clarificationQuestion || '系统建议先确认本次输入会如何执行。',
+          [
+            { text: '取消', style: 'cancel' },
+            {
+              text: '继续',
+              onPress: () => {
+                sendMessage({ confirmed: true, analysis: result.analysis })
+                  .then((confirmedResult) => {
+                    if (confirmedResult?.type === 'created' && confirmedResult.run?.id) {
+                      navigation.navigate('RunDetail', { runId: confirmedResult.run.id });
+                    }
+                  })
+                  .catch((confirmError) => {
+                    Alert.alert('发起失败', confirmError.message || confirmError.response?.data?.message || 'run 创建失败，请稍后重试。');
+                  });
+              },
+            },
+          ]
+        );
+        return;
+      }
+
+      if (result?.type === 'created' && result.run?.id) {
+        navigation.navigate('RunDetail', { runId: result.run.id });
+      }
     } catch (sendError) {
-      Alert.alert('发起失败', sendError.message || sendError.response?.data?.message || 'run 创建失败，请稍后重试。');
+      const title = sendError?.isQuotaBlocked ? '额度已用尽' : '发起失败';
+      Alert.alert(title, sendError.message || sendError.response?.data?.message || 'run 创建失败，请稍后重试。');
     }
   };
 
@@ -157,10 +187,13 @@ export default function SessionDetailScreen({ navigation, route }) {
             >
               <View style={styles.runCardHeader}>
                 <Text style={styles.runTitle}>{run.workflowType}</Text>
-                <Text style={styles.runStatus}>{run.status}</Text>
+                <Text style={styles.runStatus}>{getRunReadableStatus(run)}</Text>
               </View>
               <Text style={styles.runSummary}>{run.summary || run.error || '等待输出摘要...'}</Text>
-              <Text style={styles.runMeta}>{formatDateTime(run.startedAt)}</Text>
+              <Text style={styles.runMeta}>
+                {(run.phase || run.taskState) ? `${run.phase || run.taskState} · ` : ''}
+                {formatDateTime(run.startedAt)}
+              </Text>
             </TouchableOpacity>
           ))
         )}

@@ -27,6 +27,8 @@ APP_ADMIN_SECRET=your-secret ./ops/scripts/smoke-api.sh https://api.example.com 
 - 短信：切 `APP_AUTH_SMS_PROVIDER=aliyun` 后，验证短信登录验证码投递。
 - AI：切 `APP_AI_TEXT_PROVIDER=openai-compatible` 后，验证 run 输出来自真实模型。
 - Workflow：切 `APP_WORKFLOW_RUNTIME_MODE=queue` 后，验证 run 仍能异步推进到完成态。
+- Intent：验证 `POST /api/v1/workflows/intents/analyze` 能返回 `PROCEED / CLARIFY`，并在模糊输入时推荐更合适的 `workflowType`。
+- Entitlement：通过调小 `APP_ENTITLEMENT_FREE_DAILY_QUOTA` 验证 `GET /api/v1/entitlements/me`、run 创建阻断、credits 放行三种状态。
 - Knowledge：切 `APP_KNOWLEDGE_RETRIEVAL_PROVIDER=pgvector` 后，验证 query 结果仍返回引用。
 - Analytics：切 `APP_ANALYTICS_PROVIDER=http` 后，验证 `/api/v1/analytics/events` 仍返回 `202 accepted`，且 provider 失败不会阻断主链路。
 
@@ -39,7 +41,9 @@ APP_ADMIN_SECRET=your-secret ./ops/scripts/smoke-api.sh https://api.example.com 
 - `POST /api/v1/analytics/events`
 - `POST /api/v1/analytics/events/batch`
 - `GET /api/v1/workspaces/me`
+- `GET /api/v1/entitlements/me`
 - `POST /api/v1/sessions`
+- `POST /api/v1/workflows/intents/analyze`
 - `POST /api/v1/runs`
 - `GET /api/v1/runs/{runId}`
 - `GET /api/v1/runs/{runId}/stream`

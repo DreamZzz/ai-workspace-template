@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EVENTS, useAnalytics } from '../../../shared/analytics';
-import { normalizeRun, normalizeRunEvent, workflowAPI } from '../api';
+import { normalizeRun, normalizeRunEvent, normalizeTaskState, workflowAPI } from '../api';
 
 const TERMINAL_STATUSES = ['COMPLETED', 'FAILED', 'CANCELLED'];
 
@@ -18,6 +18,18 @@ const mergeRunEvent = (currentRun, event) => {
   if (event.status) {
     nextRun.status = event.status;
   }
+  if (event.taskState) {
+    nextRun.taskState = event.taskState;
+  }
+  if (event.phase) {
+    nextRun.phase = event.phase;
+  }
+  if (event.requestId) {
+    nextRun.requestId = event.requestId;
+  }
+  if (event.executionMode) {
+    nextRun.executionMode = event.executionMode;
+  }
 
   if (event.output?.summary) {
     nextRun.summary = event.output.summary;
@@ -29,6 +41,7 @@ const mergeRunEvent = (currentRun, event) => {
 export default function useRunDetailModel(runId) {
   const analytics = useAnalytics();
   const trackedTerminalEventRef = useRef(new Set());
+  const trackedAsyncCompletionRef = useRef(new Set());
   const [run, setRun] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -87,6 +100,30 @@ export default function useRunDetailModel(runId) {
         error: run.error || '',
       });
     }
+  }, [analytics, run]);
+
+  useEffect(() => {
+    if (!run?.id) {
+      return;
+    }
+
+    const normalizedTaskState = normalizeTaskState(run.taskState);
+    if (normalizedTaskState !== 'completed') {
+      return;
+    }
+
+    const key = `${run.id}:${normalizedTaskState}:${run.phase || ''}`;
+    if (trackedAsyncCompletionRef.current.has(key)) {
+      return;
+    }
+    trackedAsyncCompletionRef.current.add(key);
+
+    analytics.track(EVENTS.RUN_TASK_COMPLETED, {
+      runId: run.id,
+      workflowType: run.workflowType,
+      phase: run.phase || '',
+      requestId: run.requestId || '',
+    });
   }, [analytics, run]);
 
   useEffect(() => {

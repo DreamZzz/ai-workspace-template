@@ -25,6 +25,7 @@
 - `contexts/account/api/dto`
 - `contexts/admin/api/dto`
 - `contexts/analytics/api/dto`
+- `contexts/entitlement/api/dto`
 - `contexts/workspace/api/dto`
 - `contexts/session/api/dto`
 - `contexts/workflow/api/dto`
@@ -61,3 +62,7 @@
 
 - `User` 仍然保留了“实体字段必须与 DTO 对齐”的显式守卫。
 - 其他 v2 上下文当前仍以 DTO 生成链为主，后续可逐步补充更多 entity pairing。
+- 新增的 `workflow intent` 与 `entitlement` DTO 也已经进入生成链，因此移动端和 Swift 端会同步拿到：
+  - intent analyze 的决策结构
+  - entitlement status 结构
+  - 扩展后的 run / run event 任务态字段

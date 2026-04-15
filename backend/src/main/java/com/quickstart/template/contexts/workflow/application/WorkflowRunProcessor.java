@@ -7,7 +7,13 @@ import com.quickstart.template.contexts.workflow.application.template.WorkflowEx
 import com.quickstart.template.contexts.workflow.application.template.WorkflowExecutionTemplate;
 import com.quickstart.template.contexts.workflow.application.template.WorkflowTemplateRegistry;
 import com.quickstart.template.contexts.workflow.domain.WorkflowRun;
+import com.quickstart.template.contexts.workflow.domain.WorkflowTask;
 import com.quickstart.template.contexts.workflow.infrastructure.persistence.WorkflowRunRepository;
+import com.quickstart.template.contexts.workflow.infrastructure.persistence.WorkflowTaskRepository;
+import com.quickstart.template.contexts.workflow.application.task.WorkflowTaskAdapter;
+import com.quickstart.template.contexts.workflow.application.task.WorkflowTaskDispatcher;
+import com.quickstart.template.contexts.workflow.application.task.WorkflowTaskRegistry;
+import com.quickstart.template.contexts.workflow.application.task.WorkflowTaskSubmission;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +33,9 @@ public class WorkflowRunProcessor {
     private final WorkflowTemplateRegistry workflowTemplateRegistry;
     private final ArtifactService artifactService;
     private final SessionService sessionService;
+    private final WorkflowTaskRepository workflowTaskRepository;
+    private final WorkflowTaskRegistry workflowTaskRegistry;
+    private final WorkflowTaskDispatcher workflowTaskDispatcher;
 
     public WorkflowRunProcessor(
             WorkflowRunRepository workflowRunRepository,
@@ -34,7 +43,10 @@ public class WorkflowRunProcessor {
             WorkflowPayloadCodec workflowPayloadCodec,
             WorkflowTemplateRegistry workflowTemplateRegistry,
             ArtifactService artifactService,
-            SessionService sessionService
+            SessionService sessionService,
+            WorkflowTaskRepository workflowTaskRepository,
+            WorkflowTaskRegistry workflowTaskRegistry,
+            WorkflowTaskDispatcher workflowTaskDispatcher
     ) {
         this.workflowRunRepository = workflowRunRepository;
         this.workflowEventLogService = workflowEventLogService;
@@ -42,6 +54,9 @@ public class WorkflowRunProcessor {
         this.workflowTemplateRegistry = workflowTemplateRegistry;
         this.artifactService = artifactService;
         this.sessionService = sessionService;
+        this.workflowTaskRepository = workflowTaskRepository;
+        this.workflowTaskRegistry = workflowTaskRegistry;
+        this.workflowTaskDispatcher = workflowTaskDispatcher;
     }
 
     @Transactional
@@ -63,8 +78,20 @@ public class WorkflowRunProcessor {
                     RUNNING,
                     "Workflow dispatch started",
                     input,
-                    null
+                    null,
+                    run.getRequestId(),
+                    "dispatch",
+                    run.getTaskState()
             );
+
+            if ("ASYNC_TASK".equalsIgnoreCase(template.getExecutionMode())) {
+                queueTask(run, template, input, inputText);
+                return;
+            }
+
+            run.setTaskState("PROCESSING");
+            run.setCurrentPhase("processing");
+            workflowRunRepository.save(run);
 
             WorkflowExecutionResult result = template.execute(new WorkflowExecutionContext(run, input, inputText));
             completeRun(run, result);
@@ -73,16 +100,55 @@ public class WorkflowRunProcessor {
                 sessionService.appendAssistantEntry(
                         run.getSession(),
                         result.assistantMessage(),
-                        workflowPayloadCodec.writeJson(Map.of("runId", run.getId()))
+                        workflowPayloadCodec.writeJson(Map.of("runId", run.getId(), "requestId", run.getRequestId()))
                 );
             }
         } catch (Exception exception) {
             run.setStatus(FAILED);
             run.setErrorMessage(exception.getMessage());
+            run.setTaskState("FAILED");
+            run.setCurrentPhase("failed");
             run.setCompletedAt(LocalDateTime.now());
             workflowRunRepository.save(run);
-            workflowEventLogService.appendEvent(run, "error", "run", FAILED, exception.getMessage(), null, null);
+            workflowEventLogService.appendEvent(run, "error", "run", FAILED, exception.getMessage(), null, null, run.getRequestId(), "failed", "FAILED");
         }
+    }
+
+    private void queueTask(WorkflowRun run, WorkflowExecutionTemplate template, Map<String, Object> input, String inputText) {
+        WorkflowTaskAdapter adapter = workflowTaskRegistry.resolve(template.getTaskType());
+        WorkflowTaskSubmission submission = adapter.submit(run, input, inputText);
+
+        WorkflowTask task = new WorkflowTask();
+        task.setRun(run);
+        task.setTaskType(template.getTaskType());
+        task.setProviderName(adapter.getProviderName());
+        task.setTaskState(submission.taskState());
+        task.setExternalTaskId(submission.externalTaskId());
+        task.setRequestId(run.getRequestId());
+        task.setPhase(submission.phase());
+        task.setAttemptCount(0);
+        task.setLastPolledAt(LocalDateTime.now());
+        WorkflowTask savedTask = workflowTaskRepository.save(task);
+
+        run.setExecutionMode(template.getExecutionMode());
+        run.setTaskState(submission.taskState());
+        run.setCurrentPhase(submission.phase());
+        workflowRunRepository.save(run);
+
+        workflowEventLogService.appendEvent(
+                run,
+                "status",
+                "task",
+                RUNNING,
+                submission.message(),
+                Map.of("taskId", savedTask.getId(), "provider", savedTask.getProviderName()),
+                null,
+                run.getRequestId(),
+                submission.phase(),
+                submission.taskState()
+        );
+
+        workflowTaskDispatcher.dispatchAfterCommit(savedTask.getId());
     }
 
     private void completeRun(WorkflowRun run, WorkflowExecutionResult result) {
@@ -97,7 +163,10 @@ public class WorkflowRunProcessor {
                 RUNNING,
                 "Workflow produced output",
                 null,
-                Map.of("summary", result.summary())
+                Map.of("summary", result.summary()),
+                run.getRequestId(),
+                "processing",
+                "PROCESSING"
         );
 
         artifactService.createGeneratedArtifact(
@@ -109,6 +178,8 @@ public class WorkflowRunProcessor {
 
         run.setSummary(result.summary());
         run.setStatus(COMPLETED);
+        run.setTaskState("COMPLETED");
+        run.setCurrentPhase("completed");
         run.setCompletedAt(LocalDateTime.now());
         workflowRunRepository.save(run);
 
@@ -119,7 +190,10 @@ public class WorkflowRunProcessor {
                 COMPLETED,
                 "Workflow completed",
                 null,
-                result.output()
+                result.output(),
+                run.getRequestId(),
+                "completed",
+                "COMPLETED"
         );
     }
 

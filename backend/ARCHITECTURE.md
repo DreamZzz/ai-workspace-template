@@ -19,9 +19,11 @@
 - `session`
   - Owns session containers, message entries, and recent activity state.
 - `workflow`
-  - Owns workflow runs, events, retry/cancel actions, template registry, and runtime orchestration.
+  - Owns workflow runs, intent analysis, task orchestration, retry/cancel actions, template registry, and runtime orchestration.
 - `artifact`
   - Owns artifact metadata, run outputs, storage provider selection, and artifact retrieval APIs.
+- `entitlement`
+  - Owns workspace-scoped quota, credit balance, and atomic run consumption rules.
 - `knowledge`
   - Owns knowledge sources, ingest pipeline, retrieval provider selection, and query responses.
 - `integration`
@@ -56,6 +58,23 @@
   - `assistant-chat`
   - `artifact-processing`
   - `knowledge-query`
+  - `async-artifact-generation`
+- The current `workflow intent` layer is intentionally split into:
+  - `WorkflowIntentRouter`
+    Owns `PROCEED / CLARIFY` decisions, normalized input, and suggested `workflowType`.
+  - `WorkflowClarificationPolicy`
+    Owns generic clarification copy for missing or ambiguous input.
+  - `WorkflowIntentResponseMapper`
+    Owns DTO mapping for `/api/v1/workflows/intents/analyze`.
+- The current `workflow task` layer is intentionally split into:
+  - `WorkflowTaskAdapter`
+    Owns one async task type's submit/poll contract.
+  - `WorkflowTaskRegistry`
+    Owns adapter lookup by task type.
+  - `WorkflowTaskProcessor`
+    Owns persisted task polling, run task-state transitions, and artifact completion.
+  - `WorkflowTaskDispatcher`
+    Owns when and how task polling is scheduled after transaction commit.
 - The current `artifact` context is intentionally split into:
   - `ArtifactService`
     Owns metadata persistence, owner-scoped retrieval, and content DTO assembly.
@@ -74,6 +93,13 @@
     Owns retrieval provider selection and fallback to `database` when the configured provider is unavailable.
   - `KnowledgeRetrievalProvider`
     Owns provider-specific retrieval behavior. The current built-in implementation is `database`.
+- The current `entitlement` context is intentionally split into:
+  - `EntitlementController`
+    Owns `/api/v1/entitlements/me`.
+  - `EntitlementService`
+    Owns workspace entitlement lookup, default provisioning, and atomic check+consume.
+  - `WorkspaceEntitlement` and `WorkspaceDailyUsage`
+    Own balance policy and daily usage persistence.
 - The current `integration` context is intentionally split into:
   - `IntegrationService`
     Owns API-facing DTO assembly for `/api/v1/integrations`.

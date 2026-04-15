@@ -310,7 +310,7 @@
     {
       "className": "AdminRunSummaryDTO",
       "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/admin/api/dto/AdminRunSummaryDTO.java",
-      "sourceHash": "2e2bc13faf16fc18b20193133c6631ca5c40b8b98cff631aabc8e5562a6e82b4",
+      "sourceHash": "076e1c23649e6f686adecb56b84b9fd4442a942ce4b82ef613b01d534a78fa55",
       "fields": [
         {
           "name": "id",
@@ -349,6 +349,26 @@
           "javaType": "String"
         },
         {
+          "name": "executionMode",
+          "javaType": "String"
+        },
+        {
+          "name": "taskState",
+          "javaType": "String"
+        },
+        {
+          "name": "requestId",
+          "javaType": "String"
+        },
+        {
+          "name": "phase",
+          "javaType": "String"
+        },
+        {
+          "name": "blockingReason",
+          "javaType": "String"
+        },
+        {
           "name": "startedAt",
           "javaType": "LocalDateTime"
         },
@@ -369,7 +389,7 @@
     {
       "className": "AdminSystemSummaryDTO",
       "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/admin/api/dto/AdminSystemSummaryDTO.java",
-      "sourceHash": "0f74f1e5205f038e0422f9d1324c8ce9b03e2b9010034d9d7a43e65d72cc286c",
+      "sourceHash": "83d986284c92042bc6d23549ec5e416e9dfbc9fd29df4b01aee3352e4cbbbab4",
       "fields": [
         {
           "name": "generatedAt",
@@ -418,6 +438,30 @@
         {
           "name": "analyticsProvider",
           "javaType": "String"
+        },
+        {
+          "name": "analyticsMode",
+          "javaType": "String"
+        },
+        {
+          "name": "totalWorkflowTasks",
+          "javaType": "Long"
+        },
+        {
+          "name": "failedWorkflowTaskCount",
+          "javaType": "Long"
+        },
+        {
+          "name": "quotaBlockedCount",
+          "javaType": "Long"
+        },
+        {
+          "name": "defaultDailyQuota",
+          "javaType": "Integer"
+        },
+        {
+          "name": "defaultInitialCredits",
+          "javaType": "Integer"
         }
       ]
     },
@@ -569,6 +613,41 @@
         {
           "name": "updatedAt",
           "javaType": "LocalDateTime"
+        }
+      ]
+    },
+    {
+      "className": "EntitlementStatusDTO",
+      "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/entitlement/api/dto/EntitlementStatusDTO.java",
+      "sourceHash": "692ca1b65c69b7147d258c6ed29dbb96c20c802d1a6d2c2a7b8c90c73f7c1909",
+      "fields": [
+        {
+          "name": "workspaceId",
+          "javaType": "Long"
+        },
+        {
+          "name": "dailyQuota",
+          "javaType": "Integer"
+        },
+        {
+          "name": "usedToday",
+          "javaType": "Integer"
+        },
+        {
+          "name": "freeRemaining",
+          "javaType": "Integer"
+        },
+        {
+          "name": "creditBalance",
+          "javaType": "Integer"
+        },
+        {
+          "name": "allowed",
+          "javaType": "Boolean"
+        },
+        {
+          "name": "blockingReason",
+          "javaType": "String"
         }
       ]
     },
@@ -816,6 +895,21 @@
       ]
     },
     {
+      "className": "AnalyzeWorkflowIntentRequest",
+      "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/workflow/api/dto/AnalyzeWorkflowIntentRequest.java",
+      "sourceHash": "ee661d0f755e39870487074dd06d0fe8d2aef9113e5fcc4d3df3bb7d28fae464",
+      "fields": [
+        {
+          "name": "workflowType",
+          "javaType": "String"
+        },
+        {
+          "name": "input",
+          "javaType": "Map<String, Object>"
+        }
+      ]
+    },
+    {
       "className": "CreateRunRequest",
       "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/workflow/api/dto/CreateRunRequest.java",
       "sourceHash": "89304dd98632b72201a8d06af04df1eba3b95a9bb83fbd1735e04ced1e6b7372",
@@ -846,9 +940,48 @@
       ]
     },
     {
+      "className": "RunBlockedResponseDTO",
+      "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/workflow/api/dto/RunBlockedResponseDTO.java",
+      "sourceHash": "e5c4f52ceec9e62b7e0499933cacc9768564cf7c22a329ebc2c8a043a4c44b39",
+      "fields": [
+        {
+          "name": "message",
+          "javaType": "String"
+        },
+        {
+          "name": "blockingReason",
+          "javaType": "String"
+        },
+        {
+          "name": "workspaceId",
+          "javaType": "Long"
+        },
+        {
+          "name": "dailyQuota",
+          "javaType": "Integer"
+        },
+        {
+          "name": "usedToday",
+          "javaType": "Integer"
+        },
+        {
+          "name": "freeRemaining",
+          "javaType": "Integer"
+        },
+        {
+          "name": "creditBalance",
+          "javaType": "Integer"
+        },
+        {
+          "name": "allowed",
+          "javaType": "Boolean"
+        }
+      ]
+    },
+    {
       "className": "RunDTO",
       "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/workflow/api/dto/RunDTO.java",
-      "sourceHash": "ea5b7276f224a07c709aca6af4ff15b94e9323aa6e8124507e39b957b0586307",
+      "sourceHash": "995baf052ef39f2d21caf37104e7a082dd907965d61287269fa401dd56f4b41e",
       "fields": [
         {
           "name": "id",
@@ -883,6 +1016,26 @@
           "javaType": "String"
         },
         {
+          "name": "executionMode",
+          "javaType": "String"
+        },
+        {
+          "name": "taskState",
+          "javaType": "String"
+        },
+        {
+          "name": "requestId",
+          "javaType": "String"
+        },
+        {
+          "name": "phase",
+          "javaType": "String"
+        },
+        {
+          "name": "blockingReason",
+          "javaType": "String"
+        },
+        {
           "name": "startedAt",
           "javaType": "LocalDateTime"
         },
@@ -911,7 +1064,7 @@
     {
       "className": "RunEventDTO",
       "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/workflow/api/dto/RunEventDTO.java",
-      "sourceHash": "e542c285c45d99737e8ec97f6b5cbad5422670acda73bb402e58da8df8541a7c",
+      "sourceHash": "57eb036ddb907db65953fdf05e1c6d0f54245ea34176cb482d86272ce45bb043",
       "fields": [
         {
           "name": "id",
@@ -946,8 +1099,59 @@
           "javaType": "Map<String, Object>"
         },
         {
+          "name": "requestId",
+          "javaType": "String"
+        },
+        {
+          "name": "phase",
+          "javaType": "String"
+        },
+        {
+          "name": "taskState",
+          "javaType": "String"
+        },
+        {
           "name": "createdAt",
           "javaType": "LocalDateTime"
+        }
+      ]
+    },
+    {
+      "className": "WorkflowIntentAnalysisDTO",
+      "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/workflow/api/dto/WorkflowIntentAnalysisDTO.java",
+      "sourceHash": "d84b5a02baa7756cde11ea89446867e08dbe77d9b222868222e9a3379ac8b502",
+      "fields": [
+        {
+          "name": "decision",
+          "javaType": "String"
+        },
+        {
+          "name": "normalizedInput",
+          "javaType": "Map<String, Object>"
+        },
+        {
+          "name": "normalizedText",
+          "javaType": "String"
+        },
+        {
+          "name": "suggestedWorkflowType",
+          "javaType": "String"
+        },
+        {
+          "name": "clarificationQuestion",
+          "javaType": "String"
+        },
+        {
+          "name": "requiresConfirmation",
+          "javaType": "Boolean"
+        },
+        {
+          "name": "allowed",
+          "javaType": "Boolean"
+        },
+        {
+          "name": "blockingReason",
+          "javaType": "String"
         }
       ]
     },

@@ -5,11 +5,14 @@ import com.quickstart.template.contexts.account.domain.User;
 import com.quickstart.template.contexts.artifact.application.ArtifactService;
 import com.quickstart.template.contexts.session.application.SessionService;
 import com.quickstart.template.contexts.session.domain.WorkspaceSession;
+import com.quickstart.template.contexts.workflow.application.task.WorkflowTaskDispatcher;
+import com.quickstart.template.contexts.workflow.application.task.WorkflowTaskRegistry;
 import com.quickstart.template.contexts.workflow.application.template.WorkflowExecutionContext;
 import com.quickstart.template.contexts.workflow.application.template.WorkflowExecutionResult;
 import com.quickstart.template.contexts.workflow.application.template.WorkflowExecutionTemplate;
 import com.quickstart.template.contexts.workflow.application.template.WorkflowTemplateRegistry;
 import com.quickstart.template.contexts.workflow.domain.WorkflowRun;
+import com.quickstart.template.contexts.workflow.infrastructure.persistence.WorkflowTaskRepository;
 import com.quickstart.template.contexts.workflow.infrastructure.persistence.WorkflowRunRepository;
 import com.quickstart.template.contexts.workspace.domain.Workspace;
 import org.junit.jupiter.api.DisplayName;
@@ -45,6 +48,9 @@ class WorkflowRunProcessorTest {
         WorkflowEventLogService workflowEventLogService = mock(WorkflowEventLogService.class);
         ArtifactService artifactService = mock(ArtifactService.class);
         SessionService sessionService = mock(SessionService.class);
+        WorkflowTaskRepository workflowTaskRepository = mock(WorkflowTaskRepository.class);
+        WorkflowTaskRegistry workflowTaskRegistry = mock(WorkflowTaskRegistry.class);
+        WorkflowTaskDispatcher workflowTaskDispatcher = mock(WorkflowTaskDispatcher.class);
         WorkflowExecutionTemplate assistantTemplate = mock(WorkflowExecutionTemplate.class);
         when(assistantTemplate.getWorkflowType()).thenReturn("assistant-chat");
         WorkflowTemplateRegistry workflowTemplateRegistry = new WorkflowTemplateRegistry(List.of(assistantTemplate));
@@ -70,7 +76,10 @@ class WorkflowRunProcessorTest {
                 workflowPayloadCodec,
                 workflowTemplateRegistry,
                 artifactService,
-                sessionService
+                sessionService,
+                workflowTaskRepository,
+                workflowTaskRegistry,
+                workflowTaskDispatcher
         );
 
         processor.executeRun(22L);
@@ -98,7 +107,10 @@ class WorkflowRunProcessorTest {
                 argThat(delta -> delta != null
                         && "hello from processor".equals(delta.get("text"))
                         && "hello from processor".equals(delta.get("message"))),
-                isNull()
+                isNull(),
+                eq(run.getRequestId()),
+                eq("dispatch"),
+                eq("RUNNING")
         );
         verify(workflowEventLogService).appendEvent(
                 eq(run),
@@ -107,7 +119,10 @@ class WorkflowRunProcessorTest {
                 eq("RUNNING"),
                 eq("Workflow produced output"),
                 isNull(),
-                eq(Map.of("summary", "Assistant response: hello"))
+                eq(Map.of("summary", "Assistant response: hello")),
+                eq(run.getRequestId()),
+                eq("processing"),
+                eq("PROCESSING")
         );
         verify(workflowEventLogService).appendEvent(
                 eq(run),
@@ -116,7 +131,10 @@ class WorkflowRunProcessorTest {
                 eq("COMPLETED"),
                 eq("Workflow completed"),
                 isNull(),
-                eq(Map.of("tokensEstimated", 6))
+                eq(Map.of("tokensEstimated", 6)),
+                eq(run.getRequestId()),
+                eq("completed"),
+                eq("COMPLETED")
         );
     }
 
@@ -127,6 +145,9 @@ class WorkflowRunProcessorTest {
         WorkflowEventLogService workflowEventLogService = mock(WorkflowEventLogService.class);
         ArtifactService artifactService = mock(ArtifactService.class);
         SessionService sessionService = mock(SessionService.class);
+        WorkflowTaskRepository workflowTaskRepository = mock(WorkflowTaskRepository.class);
+        WorkflowTaskRegistry workflowTaskRegistry = mock(WorkflowTaskRegistry.class);
+        WorkflowTaskDispatcher workflowTaskDispatcher = mock(WorkflowTaskDispatcher.class);
         WorkflowExecutionTemplate assistantTemplate = mock(WorkflowExecutionTemplate.class);
         when(assistantTemplate.getWorkflowType()).thenReturn("assistant-chat");
         WorkflowTemplateRegistry workflowTemplateRegistry = new WorkflowTemplateRegistry(List.of(assistantTemplate));
@@ -144,7 +165,10 @@ class WorkflowRunProcessorTest {
                 workflowPayloadCodec,
                 workflowTemplateRegistry,
                 artifactService,
-                sessionService
+                sessionService,
+                workflowTaskRepository,
+                workflowTaskRegistry,
+                workflowTaskDispatcher
         );
 
         processor.executeRun(33L);
@@ -161,7 +185,10 @@ class WorkflowRunProcessorTest {
                 eq("FAILED"),
                 eq("template boom"),
                 isNull(),
-                isNull()
+                isNull(),
+                eq(run.getRequestId()),
+                eq("failed"),
+                eq("FAILED")
         );
     }
 
@@ -193,6 +220,10 @@ class WorkflowRunProcessorTest {
         run.setSession(session);
         run.setWorkflowType(workflowType);
         run.setStatus("RUNNING");
+        run.setExecutionMode("INLINE");
+        run.setTaskState("RUNNING");
+        run.setCurrentPhase("dispatch");
+        run.setRequestId("run-test-" + runId);
         run.setInputJson("{\"message\":\"hello from processor\"}");
         run.setStartedAt(LocalDateTime.now());
         return run;

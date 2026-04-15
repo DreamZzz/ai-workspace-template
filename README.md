@@ -2,7 +2,7 @@
 
 一个面向 React Native + Spring Boot 的 AI 工作台脚手架，当前默认交付 v2 的“平台内核 + 移动端工作台壳”。
 
-这是从 `quick-start-end2end-template` 的 v2 重构结果中拆分出来的新主仓，后续围绕 `workspace / session / workflow / artifact / knowledge / integration / analytics / admin` 这条平台主线继续演进。
+这是从 `quick-start-end2end-template` 的 v2 重构结果中拆分出来的新主仓，后续围绕 `workspace / entitlement / session / workflow / artifact / knowledge / integration / analytics / admin` 这条平台主线继续演进。
 
 ## v2 核心能力
 
@@ -13,7 +13,9 @@
 - `session`
   会话容器、消息上下文与最近交互记录。
 - `workflow`
-  run、event、流式结果、取消/重试。
+  intent analyze、run、event、异步任务状态、流式结果、取消/重试。
+- `entitlement`
+  workspace 级免费日额度、credits 与运行阻断语义。
 - `artifact`
   生成结果与文件元数据。
 - `knowledge`
@@ -32,7 +34,7 @@ ai-workspace-template/
 ├── backend/                 # Spring Boot API
 │   ├── sql/                 # bootstrap / demo seed
 │   ├── src/main/java/com/quickstart/template/
-│   │   ├── contexts/        # account / workspace / session / workflow / artifact / knowledge / integration / analytics / admin
+│   │   ├── contexts/        # account / workspace / entitlement / session / workflow / artifact / knowledge / integration / analytics / admin
 │   │   ├── platform/        # config / security / provider
 │   │   └── shared/          # shared dto
 │   └── start.sh             # 本地启动入口
@@ -53,8 +55,10 @@ ai-workspace-template/
 - `POST /api/v1/auth/demo-login`
 - `GET /api/v1/auth/captcha`
 - `GET /api/v1/workspaces/me`
+- `GET /api/v1/entitlements/me`
 - `GET /api/v1/sessions`
 - `POST /api/v1/sessions`
+- `POST /api/v1/workflows/intents/analyze`
 - `GET /api/v1/runs`
 - `POST /api/v1/runs`
 - `GET /api/v1/runs/{runId}/stream`
@@ -70,11 +74,20 @@ ai-workspace-template/
 
 当前 `workflow-runtime` 的运行模式是：`持久化事件 + in-process async`。
 
+当前内置 workflow template：
+
+- `assistant-chat`
+- `knowledge-query`
+- `artifact-processing`
+- `async-artifact-generation`
+
 ## Provider / Integration 默认值
 
 - `artifact-storage` 默认 `local`
 - `ai-text` 默认 `mock`
 - `workflow-runtime` 默认 `in-process`
+- `entitlement-billing` 默认 `builtin`
+- `async-task-runtime` 默认 `in-process`
 - `knowledge-retrieval` 默认 `database`
 - `vector-store` 默认 `pgvector`
 - `analytics` 默认 `log`
@@ -161,7 +174,9 @@ cd frontend
 - `captcha`
 - `demo-login`
 - `workspace`
+- `entitlements`
 - `session`
+- `intent analyze`
 - `run`
 - `run stream`
 - `artifacts`

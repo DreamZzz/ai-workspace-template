@@ -9,6 +9,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import EntitlementSummaryCard from '../../entitlements/components/EntitlementSummaryCard';
+import { getRunReadableStatus } from '../../workflow/api';
 import useWorkspaceHomeModel from '../hooks/useWorkspaceHomeModel';
 
 const TEMPLATE_ACTIONS = [
@@ -34,26 +36,12 @@ const formatDateTime = (value) => {
   }
 };
 
-const statusText = (status) => {
-  switch (status) {
-    case 'COMPLETED':
-      return '已完成';
-    case 'FAILED':
-      return '失败';
-    case 'CANCELLED':
-      return '已取消';
-    case 'RUNNING':
-      return '运行中';
-    default:
-      return status || '待处理';
-  }
-};
-
 export default function WorkspaceHomeScreen({ navigation }) {
   const {
     workspace,
     sessions,
     runs,
+    entitlement,
     configuredIntegrationCount,
     integrations,
     loading,
@@ -118,6 +106,10 @@ export default function WorkspaceHomeScreen({ navigation }) {
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
       <View style={styles.section}>
+        <EntitlementSummaryCard entitlement={entitlement} title="今日额度状态" />
+      </View>
+
+      <View style={styles.section}>
         <Text style={styles.sectionTitle}>快速入口</Text>
         {TEMPLATE_ACTIONS.map((action) => (
           <TouchableOpacity
@@ -174,7 +166,7 @@ export default function WorkspaceHomeScreen({ navigation }) {
             >
               <View style={styles.runRow}>
                 <Text style={styles.listTitle}>{run.workflowType}</Text>
-                <Text style={styles.runStatus}>{statusText(run.status)}</Text>
+                <Text style={styles.runStatus}>{getRunReadableStatus(run)}</Text>
               </View>
               <Text style={styles.listSubtitle}>{run.summary || run.error || '正在等待输出摘要...'}</Text>
               <Text style={styles.listMeta}>{formatDateTime(run.startedAt)}</Text>

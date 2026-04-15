@@ -38,4 +38,8 @@ public class WorkflowTemplateRegistry {
         String normalized = normalizeWorkflowType(workflowType);
         return templatesByType.getOrDefault(normalized, defaultTemplate);
     }
+
+    public boolean consumesQuota(String workflowType) {
+        return resolveForExecution(workflowType).consumesQuota();
+    }
 }

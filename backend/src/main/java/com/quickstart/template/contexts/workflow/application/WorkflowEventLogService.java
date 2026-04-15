@@ -31,7 +31,10 @@ public class WorkflowEventLogService {
             String status,
             String message,
             Map<String, Object> delta,
-            Map<String, Object> output
+            Map<String, Object> output,
+            String requestId,
+            String phase,
+            String taskState
     ) {
         WorkflowEvent event = new WorkflowEvent();
         event.setRun(run);
@@ -41,6 +44,9 @@ public class WorkflowEventLogService {
         event.setMessage(message);
         event.setDeltaJson(workflowPayloadCodec.writeJson(delta));
         event.setOutputJson(workflowPayloadCodec.writeJson(output));
+        event.setRequestId(requestId);
+        event.setPhase(phase);
+        event.setTaskState(taskState);
         return workflowEventRepository.save(event);
     }
 
@@ -69,6 +75,9 @@ public class WorkflowEventLogService {
                 event.getMessage(),
                 workflowPayloadCodec.readJsonMap(event.getDeltaJson()),
                 workflowPayloadCodec.readJsonMap(event.getOutputJson()),
+                event.getRequestId(),
+                event.getPhase(),
+                event.getTaskState(),
                 event.getCreatedAt()
         );
     }

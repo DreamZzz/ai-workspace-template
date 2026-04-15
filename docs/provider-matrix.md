@@ -6,6 +6,8 @@
 | Password Reset | `APP_AUTH_PASSWORD_RESET_PROVIDER` | `log` | `mail` | 本地写日志，生产走 SMTP |
 | SMS Auth | `APP_AUTH_SMS_PROVIDER` | `log` | `aliyun` | 本地写日志，生产走阿里云短信 |
 | Workflow Runtime | `APP_WORKFLOW_RUNTIME_MODE` | `in-process` | `queue` | 首版默认进程内异步，后续可接消息队列 |
+| Free Daily Quota | `APP_ENTITLEMENT_FREE_DAILY_QUOTA` | `10` | 非负整数 | 当前 workspace 免费日额度默认值 |
+| Initial Credits | `APP_ENTITLEMENT_INITIAL_CREDIT_BALANCE` | `0` | 非负整数 | 当前 workspace 初始积分余额 |
 | AI Text | `APP_AI_TEXT_PROVIDER` | `mock` | `openai-compatible` | 未接真实模型时走 mock |
 | AI Image | `APP_AI_IMAGE_PROVIDER` | `disabled` | `openai-compatible` | 首版默认关闭 |
 | Knowledge Retrieval | `APP_KNOWLEDGE_RETRIEVAL_PROVIDER` | `database` | `pgvector` | 默认数据库检索，可升级向量检索 |

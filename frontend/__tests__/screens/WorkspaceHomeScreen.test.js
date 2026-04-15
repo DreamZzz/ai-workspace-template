@@ -36,6 +36,14 @@ describe('WorkspaceHomeScreen', () => {
         { capability: 'ai-text', configured: true },
         { capability: 'artifact-storage', configured: false },
       ],
+      entitlement: {
+        dailyQuota: 5,
+        usedToday: 2,
+        freeRemaining: 3,
+        creditBalance: 1,
+        allowed: true,
+        blockingReason: '',
+      },
       configuredIntegrationCount: 1,
       loading: false,
       refreshing: false,
@@ -60,6 +68,8 @@ describe('WorkspaceHomeScreen', () => {
     expect(textValues).toContain('这是一个用于演示的产品，默认能力会优先展示平台骨架与 provider 切换效果。');
     expect(textValues).toContain('最近运行');
     expect(textValues).toContain('运行中');
+    expect(textValues).toContain('今日额度状态');
+    expect(textValues).toContain('允许发起');
 
     const quickActionButton = renderer.root.findAllByType(TouchableOpacity).find((node) => {
       const children = Array.isArray(node.props.children) ? node.props.children : [node.props.children];

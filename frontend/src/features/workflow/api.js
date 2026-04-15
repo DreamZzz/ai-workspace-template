@@ -4,6 +4,176 @@ import { API_BASE_URL } from '../../app/config/api';
 import { normalizeArtifact } from '../artifact/api';
 
 const createUnauthorizedError = () => new Error('登录已过期，请重新登录。');
+const KNOWN_TASK_STATES = ['queued', 'polling', 'processing', 'completed', 'failed', 'cancelled'];
+const QUOTA_BLOCKING_REASONS = ['DAILY_QUOTA_EXCEEDED'];
+
+const pickFirstValue = (...values) => values.find((value) => value !== undefined && value !== null);
+
+const normalizeToken = (value, fallback = '') => {
+  if (typeof value !== 'string') {
+    return fallback;
+  }
+
+  const normalized = value.trim();
+  return normalized || fallback;
+};
+
+export const normalizeTaskState = (value) => {
+  const normalized = normalizeToken(value).toLowerCase();
+  return normalized || '';
+};
+
+const normalizeKnownTaskState = (value) => {
+  const taskState = normalizeTaskState(value);
+  return KNOWN_TASK_STATES.includes(taskState) ? taskState : taskState;
+};
+
+const resolveTaskState = (payload = {}) => normalizeKnownTaskState(
+  pickFirstValue(
+    payload.taskState,
+    payload.task?.state,
+    payload.runtime?.taskState,
+    payload.output?.taskState
+  )
+);
+
+const resolvePhase = (payload = {}) => normalizeToken(
+  pickFirstValue(
+    payload.phase,
+    payload.task?.phase,
+    payload.runtime?.phase,
+    payload.output?.phase
+  )
+);
+
+const resolveExecutionMode = (payload = {}) => normalizeToken(
+  pickFirstValue(
+    payload.executionMode,
+    payload.runtimeMode,
+    payload.workflowRuntimeMode,
+    payload.execution?.mode,
+    payload.output?.executionMode
+  )
+);
+
+const resolveRequestId = (payload = {}) => normalizeToken(
+  pickFirstValue(
+    payload.requestId,
+    payload.requestID,
+    payload.traceId,
+    payload.meta?.requestId,
+    payload.metadata?.requestId,
+    payload.output?.requestId
+  )
+);
+
+export const getRunTaskStateLabel = (value) => {
+  switch (normalizeTaskState(value)) {
+    case 'queued':
+      return '排队中';
+    case 'polling':
+      return '轮询中';
+    case 'processing':
+      return '处理中';
+    case 'completed':
+      return '已完成';
+    case 'failed':
+      return '执行失败';
+    case 'cancelled':
+      return '已取消';
+    default:
+      return normalizeToken(value, '未知状态');
+  }
+};
+
+export const getExecutionModeLabel = (value) => {
+  switch (normalizeToken(value).toUpperCase()) {
+    case 'ASYNC_TASK':
+      return '异步任务';
+    case 'INLINE':
+      return '同步执行';
+    default:
+      return normalizeToken(value, '默认模式');
+  }
+};
+
+export const getRunReadableStatus = (run = {}) => {
+  const taskState = normalizeTaskState(run.taskState);
+  if (taskState) {
+    return getRunTaskStateLabel(taskState);
+  }
+
+  switch (normalizeToken(run.status).toUpperCase()) {
+    case 'COMPLETED':
+      return '已完成';
+    case 'FAILED':
+      return '失败';
+    case 'CANCELLED':
+      return '已取消';
+    case 'RUNNING':
+      return '运行中';
+    case 'PENDING':
+      return '待处理';
+    default:
+      return normalizeToken(run.status, '待处理');
+  }
+};
+
+export const normalizeIntentAnalysis = (payload = {}) => ({
+  decision: normalizeToken(pickFirstValue(payload.decision, payload.result), 'PROCEED').toUpperCase(),
+  suggestedWorkflowType: normalizeToken(
+    pickFirstValue(payload.suggestedWorkflowType, payload.workflowType),
+    'assistant-chat'
+  ),
+  normalizedInput:
+    payload.normalizedInput && typeof payload.normalizedInput === 'object'
+      ? payload.normalizedInput
+      : payload.input && typeof payload.input === 'object'
+        ? payload.input
+        : {},
+  clarifyTitle: normalizeToken(pickFirstValue(payload.clarifyTitle, payload.title), '继续创建前确认'),
+  clarificationQuestion: normalizeToken(
+    pickFirstValue(payload.clarificationQuestion, payload.clarifyMessage, payload.message, payload.reason),
+    '系统建议先确认本次输入将如何执行。'
+  ),
+  clarifyMessage: normalizeToken(
+    pickFirstValue(payload.clarifyMessage, payload.clarificationQuestion, payload.message, payload.reason),
+    '系统建议先确认本次输入将如何执行。'
+  ),
+  requiresConfirmation: payload.requiresConfirmation === true,
+  allowed: payload.allowed !== false,
+  blockingReason: normalizeToken(payload.blockingReason || payload.reason),
+  requestId: resolveRequestId(payload),
+});
+
+export const extractWorkflowBlock = (value) => {
+  const payload = value?.response?.data || value || {};
+  const blockingReason = normalizeToken(
+    pickFirstValue(
+      payload.blockingReason,
+      payload.reason,
+      payload.message
+    )
+  );
+  const code = normalizeToken(payload.code).toUpperCase();
+  const allowed = payload.allowed;
+  const responseStatus = value?.response?.status;
+  const normalizedBlockingReason = blockingReason.toUpperCase();
+  const isExplicitQuotaReason = QUOTA_BLOCKING_REASONS.includes(normalizedBlockingReason);
+  const isExplicitQuotaCode = code.includes('QUOTA') || code.includes('ENTITLEMENT');
+  const isQuotaBlocked =
+    allowed === false ||
+    responseStatus === 402 ||
+    isExplicitQuotaReason ||
+    isExplicitQuotaCode;
+
+  return {
+    isQuotaBlocked,
+    blockingReason,
+    message: normalizeToken(payload.message, blockingReason || '当前 workspace 额度已用尽，请稍后再试。'),
+    requestId: resolveRequestId(payload),
+  };
+};
 
 export const normalizeRunEvent = (payload = {}) => ({
   id: payload.id ?? null,
@@ -14,6 +184,10 @@ export const normalizeRunEvent = (payload = {}) => ({
   delta: payload.delta || '',
   output: payload.output ?? null,
   createdAt: payload.createdAt || null,
+  executionMode: resolveExecutionMode(payload),
+  taskState: resolveTaskState(payload),
+  phase: resolvePhase(payload),
+  requestId: resolveRequestId(payload),
 });
 
 export const normalizeRun = (payload = {}) => ({
@@ -29,6 +203,10 @@ export const normalizeRun = (payload = {}) => ({
   completedAt: payload.completedAt || null,
   artifacts: Array.isArray(payload.artifacts) ? payload.artifacts.map(normalizeArtifact) : [],
   events: Array.isArray(payload.events) ? payload.events.map(normalizeRunEvent) : [],
+  executionMode: resolveExecutionMode(payload),
+  taskState: resolveTaskState(payload),
+  phase: resolvePhase(payload),
+  requestId: resolveRequestId(payload),
 });
 
 export const normalizeRunCollection = (payload = {}) => {
@@ -91,6 +269,7 @@ const processSsePayload = (bufferState, incoming, handlers) => {
 
 export const workflowAPI = {
   listRuns: (sessionId) => apiClient.get('/v1/runs', { params: sessionId ? { sessionId } : undefined }),
+  analyzeIntent: (payload) => apiClient.post('/v1/workflows/intents/analyze', payload),
   createRun: (payload) => apiClient.post('/v1/runs', payload),
   getRun: (runId) => apiClient.get(`/v1/runs/${runId}`),
   applyAction: (runId, action) => apiClient.post(`/v1/runs/${runId}/actions`, { action }),

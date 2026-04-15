@@ -2,7 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { useIsFocused } from '@react-navigation/native';
 import { EVENTS, useAnalytics } from '../../../shared/analytics';
 import { normalizeSession, sessionAPI } from '../api';
-import { normalizeRunCollection, normalizeRun, workflowAPI } from '../../workflow/api';
+import {
+  extractWorkflowBlock,
+  normalizeIntentAnalysis,
+  normalizeRunCollection,
+  normalizeRun,
+  workflowAPI,
+} from '../../workflow/api';
 
 export default function useSessionDetailModel(sessionId, preferredWorkflowType = 'assistant-chat') {
   const analytics = useAnalytics();
@@ -54,7 +60,7 @@ export default function useSessionDetailModel(sessionId, preferredWorkflowType =
     }
   }, [isFocused, load]);
 
-  const sendMessage = async () => {
+  const sendMessage = async ({ confirmed = false, analysis: existingAnalysis = null } = {}) => {
     if (!draft.trim()) {
       throw new Error('请输入一条消息后再发起 run。');
     }
@@ -62,10 +68,37 @@ export default function useSessionDetailModel(sessionId, preferredWorkflowType =
     setSubmitting(true);
     try {
       const trimmedDraft = draft.trim();
-      const response = await workflowAPI.createRun({
-        sessionId,
+      const analysis = existingAnalysis || normalizeIntentAnalysis((await workflowAPI.analyzeIntent({
         workflowType,
         input: {
+          text: trimmedDraft,
+        },
+      })).data);
+
+      if (analysis.decision === 'CLARIFY' && analysis.requiresConfirmation && !confirmed) {
+        await analytics.track(EVENTS.INTENT_CLARIFY, {
+          sessionId,
+          requestedWorkflowType: workflowType,
+          suggestedWorkflowType: analysis.suggestedWorkflowType,
+          requestId: analysis.requestId || '',
+        });
+        return {
+          type: 'clarify',
+          analysis,
+        };
+      }
+
+      await analytics.track(EVENTS.INTENT_PROCEED, {
+        sessionId,
+        requestedWorkflowType: workflowType,
+        suggestedWorkflowType: analysis.suggestedWorkflowType,
+        requestId: analysis.requestId || '',
+      });
+
+      const response = await workflowAPI.createRun({
+        sessionId,
+        workflowType: analysis.suggestedWorkflowType || workflowType,
+        input: analysis.normalizedInput || {
           text: trimmedDraft,
         },
       });
@@ -73,12 +106,39 @@ export default function useSessionDetailModel(sessionId, preferredWorkflowType =
       await analytics.track(EVENTS.RUN_CREATE, {
         runId: run?.id ?? null,
         sessionId,
-        workflowType,
+        workflowType: run?.workflowType || analysis.suggestedWorkflowType || workflowType,
         inputLength: trimmedDraft.length,
+        requestId: run?.requestId || analysis.requestId || '',
       });
+      if (run?.taskState === 'queued' || run?.taskState === 'polling' || run?.executionMode === 'ASYNC_TASK') {
+        await analytics.track(EVENTS.RUN_QUEUED, {
+          runId: run?.id ?? null,
+          sessionId,
+          workflowType: run?.workflowType || analysis.suggestedWorkflowType || workflowType,
+          taskState: run?.taskState || '',
+          requestId: run?.requestId || analysis.requestId || '',
+        });
+      }
       setDraft('');
       await load('refresh');
-      return run;
+      return { type: 'created', run };
+    } catch (submitError) {
+      const block = extractWorkflowBlock(submitError);
+      if (block.isQuotaBlocked) {
+        await analytics.track(EVENTS.RUN_QUOTA_BLOCKED, {
+          sessionId,
+          requestedWorkflowType: workflowType,
+          blockingReason: block.blockingReason || '',
+          requestId: block.requestId || '',
+        });
+        const blockedError = new Error(block.message || '当前 workspace 额度已用尽，请稍后再试。');
+        blockedError.code = 'ENTITLEMENT_BLOCKED';
+        blockedError.isQuotaBlocked = true;
+        blockedError.requestId = block.requestId || '';
+        blockedError.blockingReason = block.blockingReason || '';
+        throw blockedError;
+      }
+      throw submitError;
     } finally {
       setSubmitting(false);
     }

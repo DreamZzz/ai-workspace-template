@@ -12,6 +12,11 @@ public class AssistantChatWorkflowTemplate implements WorkflowExecutionTemplate 
     }
 
     @Override
+    public boolean consumesQuota() {
+        return true;
+    }
+
+    @Override
     public WorkflowExecutionResult execute(WorkflowExecutionContext context) {
         String inputText = context.inputText();
         String summary = (inputText == null || inputText.isBlank())

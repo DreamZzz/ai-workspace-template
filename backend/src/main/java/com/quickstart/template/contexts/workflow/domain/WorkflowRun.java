@@ -43,6 +43,21 @@ public class WorkflowRun {
     @Column(name = "error_message", columnDefinition = "TEXT")
     private String errorMessage;
 
+    @Column(name = "execution_mode", nullable = false, length = 32)
+    private String executionMode = "INLINE";
+
+    @Column(name = "task_state", length = 32)
+    private String taskState;
+
+    @Column(name = "request_id", length = 80)
+    private String requestId;
+
+    @Column(name = "current_phase", length = 80)
+    private String currentPhase;
+
+    @Column(name = "blocking_reason", length = 80)
+    private String blockingReason;
+
     @Column(name = "started_at")
     private LocalDateTime startedAt;
 
@@ -125,6 +140,46 @@ public class WorkflowRun {
 
     public void setErrorMessage(String errorMessage) {
         this.errorMessage = errorMessage;
+    }
+
+    public String getExecutionMode() {
+        return executionMode;
+    }
+
+    public void setExecutionMode(String executionMode) {
+        this.executionMode = executionMode;
+    }
+
+    public String getTaskState() {
+        return taskState;
+    }
+
+    public void setTaskState(String taskState) {
+        this.taskState = taskState;
+    }
+
+    public String getRequestId() {
+        return requestId;
+    }
+
+    public void setRequestId(String requestId) {
+        this.requestId = requestId;
+    }
+
+    public String getCurrentPhase() {
+        return currentPhase;
+    }
+
+    public void setCurrentPhase(String currentPhase) {
+        this.currentPhase = currentPhase;
+    }
+
+    public String getBlockingReason() {
+        return blockingReason;
+    }
+
+    public void setBlockingReason(String blockingReason) {
+        this.blockingReason = blockingReason;
     }
 
     public LocalDateTime getStartedAt() {

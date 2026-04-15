@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { getExecutionModeLabel, getRunReadableStatus, getRunTaskStateLabel } from '../api';
 import useRunDetailModel from '../hooks/useRunDetailModel';
 
 const formatDateTime = (value) => {
@@ -77,7 +78,7 @@ export default function RunDetailScreen({ navigation, route }) {
       <View style={styles.heroCard}>
         <Text style={styles.heroTitle}>{run?.workflowType || 'Run'}</Text>
         <Text style={styles.heroSubtitle}>
-          状态：{run?.status || 'UNKNOWN'} {streaming ? '· 正在接收事件流' : ''}
+          状态：{getRunReadableStatus(run)} {streaming ? '· 正在接收事件流' : ''}
         </Text>
         <Text style={styles.heroMeta}>开始于 {formatDateTime(run?.startedAt)}</Text>
       </View>
@@ -129,6 +130,24 @@ export default function RunDetailScreen({ navigation, route }) {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>运行摘要</Text>
         <View style={styles.panel}>
+          <View style={styles.metaGrid}>
+            <View style={styles.metaItem}>
+              <Text style={styles.metaLabel}>执行模式</Text>
+              <Text style={styles.metaValue}>{getExecutionModeLabel(run?.executionMode)}</Text>
+            </View>
+            <View style={styles.metaItem}>
+              <Text style={styles.metaLabel}>任务状态</Text>
+              <Text style={styles.metaValue}>{getRunTaskStateLabel(run?.taskState || run?.status)}</Text>
+            </View>
+            <View style={styles.metaItem}>
+              <Text style={styles.metaLabel}>当前阶段</Text>
+              <Text style={styles.metaValue}>{run?.phase || '未提供'}</Text>
+            </View>
+            <View style={styles.metaItem}>
+              <Text style={styles.metaLabel}>Request ID</Text>
+              <Text style={styles.metaValue}>{run?.requestId || '未提供'}</Text>
+            </View>
+          </View>
           <Text style={styles.panelText}>{run?.summary || run?.error || '等待工作流输出摘要...'}</Text>
         </View>
       </View>
@@ -140,10 +159,16 @@ export default function RunDetailScreen({ navigation, route }) {
             <View key={event.id} style={styles.eventCard}>
               <View style={styles.eventHeader}>
                 <Text style={styles.eventType}>{event.type}</Text>
-                <Text style={styles.eventStatus}>{event.status || 'RUNNING'}</Text>
+                <Text style={styles.eventStatus}>{getRunTaskStateLabel(event.taskState || event.status)}</Text>
               </View>
               <Text style={styles.eventMessage}>{event.message || '无附加消息'}</Text>
-              <Text style={styles.eventMeta}>{event.step || 'run'} · {formatDateTime(event.createdAt)}</Text>
+              <Text style={styles.eventMeta}>
+                {event.step || 'run'}
+                {event.phase ? ` · ${event.phase}` : ''}
+                {event.requestId ? ` · ${event.requestId}` : ''}
+                {' · '}
+                {formatDateTime(event.createdAt)}
+              </Text>
             </View>
           ))
         ) : (
@@ -267,6 +292,24 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
     padding: 16,
+  },
+  metaGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: 12,
+  },
+  metaItem: {
+    width: '50%',
+    marginBottom: 10,
+  },
+  metaLabel: {
+    color: '#7A8A9A',
+    fontSize: 12,
+    marginBottom: 4,
+  },
+  metaValue: {
+    color: '#17324D',
+    fontWeight: '700',
   },
   panelText: {
     color: '#4F6173',

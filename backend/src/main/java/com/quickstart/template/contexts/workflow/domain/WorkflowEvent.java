@@ -34,6 +34,15 @@ public class WorkflowEvent {
     @Column(name = "output_json", columnDefinition = "TEXT")
     private String outputJson;
 
+    @Column(name = "request_id", length = 80)
+    private String requestId;
+
+    @Column(length = 80)
+    private String phase;
+
+    @Column(name = "task_state", length = 32)
+    private String taskState;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 
@@ -99,6 +108,30 @@ public class WorkflowEvent {
 
     public void setOutputJson(String outputJson) {
         this.outputJson = outputJson;
+    }
+
+    public String getRequestId() {
+        return requestId;
+    }
+
+    public void setRequestId(String requestId) {
+        this.requestId = requestId;
+    }
+
+    public String getPhase() {
+        return phase;
+    }
+
+    public void setPhase(String phase) {
+        this.phase = phase;
+    }
+
+    public String getTaskState() {
+        return taskState;
+    }
+
+    public void setTaskState(String taskState) {
+        this.taskState = taskState;
     }
 
     public LocalDateTime getCreatedAt() {

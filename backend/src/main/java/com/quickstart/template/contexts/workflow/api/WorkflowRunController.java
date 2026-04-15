@@ -5,6 +5,7 @@ import com.quickstart.template.contexts.workflow.api.dto.CreateRunRequest;
 import com.quickstart.template.contexts.workflow.api.dto.RunActionRequest;
 import com.quickstart.template.contexts.workflow.api.dto.RunEventDTO;
 import com.quickstart.template.contexts.workflow.application.WorkflowRunService;
+import com.quickstart.template.contexts.entitlement.application.EntitlementBlockedException;
 import com.quickstart.template.platform.security.CurrentUserService;
 import com.quickstart.template.shared.dto.MessageResponse;
 import jakarta.validation.Valid;
@@ -56,6 +57,8 @@ public class WorkflowRunController {
 
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(workflowRunService.createRun(currentUser.get(), request));
+        } catch (EntitlementBlockedException exception) {
+            return ResponseEntity.status(HttpStatus.PAYMENT_REQUIRED).body(workflowRunService.toBlockedDto(exception));
         } catch (IllegalArgumentException exception) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new MessageResponse(exception.getMessage()));
         }

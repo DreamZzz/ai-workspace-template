@@ -40,6 +40,8 @@
 - `APP_AUTH_PASSWORD_RESET_PROVIDER`
 - `APP_ADMIN_SECRET`
 - `APP_ADMIN_DEBUG_ENABLED`
+- `APP_ENTITLEMENT_FREE_DAILY_QUOTA`
+- `APP_ENTITLEMENT_INITIAL_CREDIT_BALANCE`
 
 `APP_ADMIN_SECRET` 用于保护 `/api/v1/admin/*` 聚合调试接口。
 如果未配置 secret，则只有在 `local/dev` profile 且 `APP_ADMIN_DEBUG_ENABLED=true` 时允许访问。
@@ -55,6 +57,21 @@
 - `APP_AI_OPENAI_API_KEY`
 - `APP_KNOWLEDGE_RETRIEVAL_PROVIDER`
 - `APP_VECTOR_PROVIDER`
+
+### Workflow Intent / Async Task / Entitlement
+
+- `APP_ENTITLEMENT_FREE_DAILY_QUOTA`
+- `APP_ENTITLEMENT_INITIAL_CREDIT_BALANCE`
+- `APP_WORKFLOW_RUNTIME_MODE`
+
+当前这三组配置对应本轮新增的平台能力：
+
+- `workflow intent router`
+  创建 run 前先走 `/api/v1/workflows/intents/analyze`，返回 `PROCEED / CLARIFY` 与推荐的 `workflowType`。
+- `async task runtime`
+  当前默认仍是 `in-process`，但已经通过 `workflow task adapter + dispatcher` 统一了异步任务形态。
+- `workspace entitlement`
+  当前按 workspace 维护免费日额度与 credits，`assistant-chat` 和 `async-artifact-generation` 会消耗额度。
 
 ### Artifact / 对象存储
 
@@ -115,12 +132,13 @@
 - `APP_KNOWLEDGE_RETRIEVAL_PROVIDER` 默认保留 `database`；如果显式切到 `pgvector` 等 provider，但运行时实现不可用，会自动回退到 `database`。
 - 如果显式选择 `APP_ARTIFACT_STORAGE_PROVIDER=oss`，但 `ALIYUN_OSS_*` 未配齐，artifact 运行时会自动回退到 `local`。
 - `APP_ANALYTICS_PROVIDER` 默认保留 `log`，本地无需额外 sink 就能验证事件不会阻断 UI 或 API。
+- `APP_ENTITLEMENT_FREE_DAILY_QUOTA=10`、`APP_ENTITLEMENT_INITIAL_CREDIT_BALANCE=0` 是当前最小默认值；如果要在联调环境里更容易覆盖“额度耗尽 -> 阻断 -> credits 放行”场景，可以适当调小免费额度。
 
 ## 验收建议
 
 本地最小验收链路：
 
-`captcha -> demo-login -> workspace -> session -> run -> run stream -> artifacts -> artifact content -> knowledge -> integrations -> admin/debug`
+`captcha -> demo-login -> workspace -> entitlements -> session -> intent analyze -> run -> run stream -> artifacts -> artifact content -> knowledge -> integrations -> admin/debug`
 
 若 smoke 失败，优先检查：
 
@@ -129,4 +147,5 @@
 - `backend/sql/seed-demo.sql` 是否已执行
 - `APP_JWT_SECRET`、数据库连接参数是否被错误覆盖
 - `APP_ADMIN_SECRET` / `APP_ADMIN_DEBUG_ENABLED` 是否与当前 profile 对齐
+- `APP_ENTITLEMENT_FREE_DAILY_QUOTA` / `APP_ENTITLEMENT_INITIAL_CREDIT_BALANCE` 是否被意外设成极小值
 - `frontend/start.sh local` 拉起后 `http://127.0.0.1:8081/status` 是否可返回 `packager-status:running`

@@ -2,16 +2,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { EVENTS, useAnalytics } from '../../../shared/analytics';
 import { normalizeWorkspace, workspaceAPI } from '../api';
 import { normalizeSessionCollection, sessionAPI } from '../../assistant/api';
+import { entitlementAPI, normalizeEntitlement } from '../../entitlements/api';
 import { normalizeRunCollection, workflowAPI } from '../../workflow/api';
 import { normalizeIntegrationCollection, integrationAPI } from '../../integrations/api';
 
 export default function useWorkspaceHomeModel() {
   const analytics = useAnalytics();
   const trackedWorkspaceIdRef = useRef(null);
+  const trackedEntitlementStateRef = useRef(null);
   const [workspace, setWorkspace] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [runs, setRuns] = useState([]);
   const [integrations, setIntegrations] = useState([]);
+  const [entitlement, setEntitlement] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -25,22 +28,25 @@ export default function useWorkspaceHomeModel() {
     }
 
     try {
-      const [workspaceResponse, sessionsResponse, runsResponse, integrationsResponse] = await Promise.all([
+      const [workspaceResponse, sessionsResponse, runsResponse, integrationsResponse, entitlementResponse] = await Promise.all([
         workspaceAPI.getDefaultWorkspace(),
         sessionAPI.listSessions(),
         workflowAPI.listRuns(),
         integrationAPI.listIntegrations(),
+        entitlementAPI.getMyEntitlement(),
       ]);
 
       const nextWorkspace = normalizeWorkspace(workspaceResponse.data);
       const nextSessions = normalizeSessionCollection(sessionsResponse.data).items;
       const nextRuns = normalizeRunCollection(runsResponse.data).items.slice(0, 6);
       const nextIntegrations = normalizeIntegrationCollection(integrationsResponse.data);
+      const nextEntitlement = normalizeEntitlement(entitlementResponse.data);
 
       setWorkspace(nextWorkspace);
       setSessions(nextSessions);
       setRuns(nextRuns);
       setIntegrations(nextIntegrations);
+      setEntitlement(nextEntitlement);
       setError('');
 
       if (nextWorkspace?.id && trackedWorkspaceIdRef.current !== nextWorkspace.id) {
@@ -50,6 +56,17 @@ export default function useWorkspaceHomeModel() {
           sessionCount: nextSessions.length,
           recentRunCount: nextRuns.length,
           integrationCount: nextIntegrations.length,
+        });
+      }
+
+      const blockKey = nextEntitlement?.allowed === false
+        ? `${nextEntitlement.blockingReason || 'blocked'}`
+        : null;
+      if (blockKey && trackedEntitlementStateRef.current !== blockKey) {
+        trackedEntitlementStateRef.current = blockKey;
+        await analytics.track(EVENTS.RUN_QUOTA_BLOCKED, {
+          source: 'workspace_home',
+          blockingReason: nextEntitlement.blockingReason || '',
         });
       }
     } catch (loadError) {
@@ -88,6 +105,7 @@ export default function useWorkspaceHomeModel() {
     sessions,
     runs,
     integrations,
+    entitlement,
     configuredIntegrationCount,
     loading,
     refreshing,

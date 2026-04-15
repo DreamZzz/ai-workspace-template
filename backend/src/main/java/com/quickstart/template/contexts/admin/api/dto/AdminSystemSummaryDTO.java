@@ -15,6 +15,12 @@ public class AdminSystemSummaryDTO {
     private Integer integrationCount;
     private String workflowRuntimeMode;
     private String analyticsProvider;
+    private String analyticsMode;
+    private Long totalWorkflowTasks;
+    private Long failedWorkflowTaskCount;
+    private Long quotaBlockedCount;
+    private Integer defaultDailyQuota;
+    private Integer defaultInitialCredits;
 
     public LocalDateTime getGeneratedAt() {
         return generatedAt;
@@ -110,5 +116,53 @@ public class AdminSystemSummaryDTO {
 
     public void setAnalyticsProvider(String analyticsProvider) {
         this.analyticsProvider = analyticsProvider;
+    }
+
+    public String getAnalyticsMode() {
+        return analyticsMode;
+    }
+
+    public void setAnalyticsMode(String analyticsMode) {
+        this.analyticsMode = analyticsMode;
+    }
+
+    public Long getTotalWorkflowTasks() {
+        return totalWorkflowTasks;
+    }
+
+    public void setTotalWorkflowTasks(Long totalWorkflowTasks) {
+        this.totalWorkflowTasks = totalWorkflowTasks;
+    }
+
+    public Long getFailedWorkflowTaskCount() {
+        return failedWorkflowTaskCount;
+    }
+
+    public void setFailedWorkflowTaskCount(Long failedWorkflowTaskCount) {
+        this.failedWorkflowTaskCount = failedWorkflowTaskCount;
+    }
+
+    public Long getQuotaBlockedCount() {
+        return quotaBlockedCount;
+    }
+
+    public void setQuotaBlockedCount(Long quotaBlockedCount) {
+        this.quotaBlockedCount = quotaBlockedCount;
+    }
+
+    public Integer getDefaultDailyQuota() {
+        return defaultDailyQuota;
+    }
+
+    public void setDefaultDailyQuota(Integer defaultDailyQuota) {
+        this.defaultDailyQuota = defaultDailyQuota;
+    }
+
+    public Integer getDefaultInitialCredits() {
+        return defaultInitialCredits;
+    }
+
+    public void setDefaultInitialCredits(Integer defaultInitialCredits) {
+        this.defaultInitialCredits = defaultInitialCredits;
     }
 }

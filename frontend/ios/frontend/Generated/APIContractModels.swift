@@ -207,6 +207,11 @@ public struct AdminRunSummaryDTO: Codable, Equatable, Sendable {
     public var status: String?
     public var summary: String?
     public var error: String?
+    public var executionMode: String?
+    public var taskState: String?
+    public var requestId: String?
+    public var phase: String?
+    public var blockingReason: String?
     public var startedAt: String?
     public var completedAt: String?
     public var createdAt: String?
@@ -222,6 +227,11 @@ public struct AdminRunSummaryDTO: Codable, Equatable, Sendable {
         status: String? = nil,
         summary: String? = nil,
         error: String? = nil,
+        executionMode: String? = nil,
+        taskState: String? = nil,
+        requestId: String? = nil,
+        phase: String? = nil,
+        blockingReason: String? = nil,
         startedAt: String? = nil,
         completedAt: String? = nil,
         createdAt: String? = nil,
@@ -236,6 +246,11 @@ public struct AdminRunSummaryDTO: Codable, Equatable, Sendable {
         self.status = status
         self.summary = summary
         self.error = error
+        self.executionMode = executionMode
+        self.taskState = taskState
+        self.requestId = requestId
+        self.phase = phase
+        self.blockingReason = blockingReason
         self.startedAt = startedAt
         self.completedAt = completedAt
         self.createdAt = createdAt
@@ -256,6 +271,12 @@ public struct AdminSystemSummaryDTO: Codable, Equatable, Sendable {
     public var integrationCount: Int?
     public var workflowRuntimeMode: String?
     public var analyticsProvider: String?
+    public var analyticsMode: String?
+    public var totalWorkflowTasks: Int64?
+    public var failedWorkflowTaskCount: Int64?
+    public var quotaBlockedCount: Int64?
+    public var defaultDailyQuota: Int?
+    public var defaultInitialCredits: Int?
 
     public init(
         generatedAt: String? = nil,
@@ -269,7 +290,13 @@ public struct AdminSystemSummaryDTO: Codable, Equatable, Sendable {
         healthyIntegrationCount: Int? = nil,
         integrationCount: Int? = nil,
         workflowRuntimeMode: String? = nil,
-        analyticsProvider: String? = nil
+        analyticsProvider: String? = nil,
+        analyticsMode: String? = nil,
+        totalWorkflowTasks: Int64? = nil,
+        failedWorkflowTaskCount: Int64? = nil,
+        quotaBlockedCount: Int64? = nil,
+        defaultDailyQuota: Int? = nil,
+        defaultInitialCredits: Int? = nil
     ) {
         self.generatedAt = generatedAt
         self.totalUsers = totalUsers
@@ -283,6 +310,12 @@ public struct AdminSystemSummaryDTO: Codable, Equatable, Sendable {
         self.integrationCount = integrationCount
         self.workflowRuntimeMode = workflowRuntimeMode
         self.analyticsProvider = analyticsProvider
+        self.analyticsMode = analyticsMode
+        self.totalWorkflowTasks = totalWorkflowTasks
+        self.failedWorkflowTaskCount = failedWorkflowTaskCount
+        self.quotaBlockedCount = quotaBlockedCount
+        self.defaultDailyQuota = defaultDailyQuota
+        self.defaultInitialCredits = defaultInitialCredits
     }
 }
 
@@ -405,6 +438,34 @@ public struct ArtifactDTO: Codable, Equatable, Sendable {
         self.content = content
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+    }
+}
+
+public struct EntitlementStatusDTO: Codable, Equatable, Sendable {
+    public var workspaceId: Int64?
+    public var dailyQuota: Int?
+    public var usedToday: Int?
+    public var freeRemaining: Int?
+    public var creditBalance: Int?
+    public var allowed: Bool?
+    public var blockingReason: String?
+
+    public init(
+        workspaceId: Int64? = nil,
+        dailyQuota: Int? = nil,
+        usedToday: Int? = nil,
+        freeRemaining: Int? = nil,
+        creditBalance: Int? = nil,
+        allowed: Bool? = nil,
+        blockingReason: String? = nil
+    ) {
+        self.workspaceId = workspaceId
+        self.dailyQuota = dailyQuota
+        self.usedToday = usedToday
+        self.freeRemaining = freeRemaining
+        self.creditBalance = creditBalance
+        self.allowed = allowed
+        self.blockingReason = blockingReason
     }
 }
 
@@ -606,6 +667,19 @@ public struct SessionMessageDTO: Codable, Equatable, Sendable {
     }
 }
 
+public struct AnalyzeWorkflowIntentRequest: Codable, Equatable, Sendable {
+    public var workflowType: String?
+    public var input: [String: String]?
+
+    public init(
+        workflowType: String? = nil,
+        input: [String: String]? = nil
+    ) {
+        self.workflowType = workflowType
+        self.input = input
+    }
+}
+
 public struct CreateRunRequest: Codable, Equatable, Sendable {
     public var sessionId: Int64?
     public var workflowType: String?
@@ -632,6 +706,37 @@ public struct RunActionRequest: Codable, Equatable, Sendable {
     }
 }
 
+public struct RunBlockedResponseDTO: Codable, Equatable, Sendable {
+    public var message: String?
+    public var blockingReason: String?
+    public var workspaceId: Int64?
+    public var dailyQuota: Int?
+    public var usedToday: Int?
+    public var freeRemaining: Int?
+    public var creditBalance: Int?
+    public var allowed: Bool?
+
+    public init(
+        message: String? = nil,
+        blockingReason: String? = nil,
+        workspaceId: Int64? = nil,
+        dailyQuota: Int? = nil,
+        usedToday: Int? = nil,
+        freeRemaining: Int? = nil,
+        creditBalance: Int? = nil,
+        allowed: Bool? = nil
+    ) {
+        self.message = message
+        self.blockingReason = blockingReason
+        self.workspaceId = workspaceId
+        self.dailyQuota = dailyQuota
+        self.usedToday = usedToday
+        self.freeRemaining = freeRemaining
+        self.creditBalance = creditBalance
+        self.allowed = allowed
+    }
+}
+
 public struct RunDTO: Codable, Equatable, Sendable {
     public var id: Int64?
     public var workspaceId: Int64?
@@ -641,6 +746,11 @@ public struct RunDTO: Codable, Equatable, Sendable {
     public var input: [String: String]?
     public var summary: String?
     public var error: String?
+    public var executionMode: String?
+    public var taskState: String?
+    public var requestId: String?
+    public var phase: String?
+    public var blockingReason: String?
     public var startedAt: String?
     public var completedAt: String?
     public var createdAt: String?
@@ -657,6 +767,11 @@ public struct RunDTO: Codable, Equatable, Sendable {
         input: [String: String]? = nil,
         summary: String? = nil,
         error: String? = nil,
+        executionMode: String? = nil,
+        taskState: String? = nil,
+        requestId: String? = nil,
+        phase: String? = nil,
+        blockingReason: String? = nil,
         startedAt: String? = nil,
         completedAt: String? = nil,
         createdAt: String? = nil,
@@ -672,6 +787,11 @@ public struct RunDTO: Codable, Equatable, Sendable {
         self.input = input
         self.summary = summary
         self.error = error
+        self.executionMode = executionMode
+        self.taskState = taskState
+        self.requestId = requestId
+        self.phase = phase
+        self.blockingReason = blockingReason
         self.startedAt = startedAt
         self.completedAt = completedAt
         self.createdAt = createdAt
@@ -690,6 +810,9 @@ public struct RunEventDTO: Codable, Equatable, Sendable {
     public var message: String?
     public var delta: [String: String]?
     public var output: [String: String]?
+    public var requestId: String?
+    public var phase: String?
+    public var taskState: String?
     public var createdAt: String?
 
     public init(
@@ -701,6 +824,9 @@ public struct RunEventDTO: Codable, Equatable, Sendable {
         message: String? = nil,
         delta: [String: String]? = nil,
         output: [String: String]? = nil,
+        requestId: String? = nil,
+        phase: String? = nil,
+        taskState: String? = nil,
         createdAt: String? = nil
     ) {
         self.id = id
@@ -711,7 +837,41 @@ public struct RunEventDTO: Codable, Equatable, Sendable {
         self.message = message
         self.delta = delta
         self.output = output
+        self.requestId = requestId
+        self.phase = phase
+        self.taskState = taskState
         self.createdAt = createdAt
+    }
+}
+
+public struct WorkflowIntentAnalysisDTO: Codable, Equatable, Sendable {
+    public var decision: String?
+    public var normalizedInput: [String: String]?
+    public var normalizedText: String?
+    public var suggestedWorkflowType: String?
+    public var clarificationQuestion: String?
+    public var requiresConfirmation: Bool?
+    public var allowed: Bool?
+    public var blockingReason: String?
+
+    public init(
+        decision: String? = nil,
+        normalizedInput: [String: String]? = nil,
+        normalizedText: String? = nil,
+        suggestedWorkflowType: String? = nil,
+        clarificationQuestion: String? = nil,
+        requiresConfirmation: Bool? = nil,
+        allowed: Bool? = nil,
+        blockingReason: String? = nil
+    ) {
+        self.decision = decision
+        self.normalizedInput = normalizedInput
+        self.normalizedText = normalizedText
+        self.suggestedWorkflowType = suggestedWorkflowType
+        self.clarificationQuestion = clarificationQuestion
+        self.requiresConfirmation = requiresConfirmation
+        self.allowed = allowed
+        self.blockingReason = blockingReason
     }
 }
 

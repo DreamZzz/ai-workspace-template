@@ -12,6 +12,9 @@ public class RunEventDTO {
     private String message;
     private Map<String, Object> delta;
     private Map<String, Object> output;
+    private String requestId;
+    private String phase;
+    private String taskState;
     private LocalDateTime createdAt;
 
     public RunEventDTO() {
@@ -26,6 +29,9 @@ public class RunEventDTO {
             String message,
             Map<String, Object> delta,
             Map<String, Object> output,
+            String requestId,
+            String phase,
+            String taskState,
             LocalDateTime createdAt
     ) {
         this.id = id;
@@ -36,6 +42,9 @@ public class RunEventDTO {
         this.message = message;
         this.delta = delta;
         this.output = output;
+        this.requestId = requestId;
+        this.phase = phase;
+        this.taskState = taskState;
         this.createdAt = createdAt;
     }
 
@@ -109,5 +118,29 @@ public class RunEventDTO {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getRequestId() {
+        return requestId;
+    }
+
+    public void setRequestId(String requestId) {
+        this.requestId = requestId;
+    }
+
+    public String getPhase() {
+        return phase;
+    }
+
+    public void setPhase(String phase) {
+        this.phase = phase;
+    }
+
+    public String getTaskState() {
+        return taskState;
+    }
+
+    public void setTaskState(String taskState) {
+        this.taskState = taskState;
     }
 }

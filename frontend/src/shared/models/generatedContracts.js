@@ -307,6 +307,11 @@ export function createUserDTO(overrides = {}) {
  * @property {string|null} status
  * @property {string|null} summary
  * @property {string|null} error
+ * @property {string|null} executionMode
+ * @property {string|null} taskState
+ * @property {string|null} requestId
+ * @property {string|null} phase
+ * @property {string|null} blockingReason
  * @property {string|null} startedAt
  * @property {string|null} completedAt
  * @property {string|null} createdAt
@@ -323,6 +328,11 @@ export const ADMIN_RUN_SUMMARY_DTO_FIELDS = Object.freeze([
   'status',
   'summary',
   'error',
+  'executionMode',
+  'taskState',
+  'requestId',
+  'phase',
+  'blockingReason',
   'startedAt',
   'completedAt',
   'createdAt',
@@ -344,6 +354,11 @@ export function createAdminRunSummaryDTO(overrides = {}) {
     status: null,
     summary: null,
     error: null,
+    executionMode: null,
+    taskState: null,
+    requestId: null,
+    phase: null,
+    blockingReason: null,
     startedAt: null,
     completedAt: null,
     createdAt: null,
@@ -366,6 +381,12 @@ export function createAdminRunSummaryDTO(overrides = {}) {
  * @property {number|null} integrationCount
  * @property {string|null} workflowRuntimeMode
  * @property {string|null} analyticsProvider
+ * @property {string|null} analyticsMode
+ * @property {number|null} totalWorkflowTasks
+ * @property {number|null} failedWorkflowTaskCount
+ * @property {number|null} quotaBlockedCount
+ * @property {number|null} defaultDailyQuota
+ * @property {number|null} defaultInitialCredits
  */
 
 export const ADMIN_SYSTEM_SUMMARY_DTO_FIELDS = Object.freeze([
@@ -381,6 +402,12 @@ export const ADMIN_SYSTEM_SUMMARY_DTO_FIELDS = Object.freeze([
   'integrationCount',
   'workflowRuntimeMode',
   'analyticsProvider',
+  'analyticsMode',
+  'totalWorkflowTasks',
+  'failedWorkflowTaskCount',
+  'quotaBlockedCount',
+  'defaultDailyQuota',
+  'defaultInitialCredits',
 ]);
 
 /**
@@ -401,6 +428,12 @@ export function createAdminSystemSummaryDTO(overrides = {}) {
     integrationCount: null,
     workflowRuntimeMode: null,
     analyticsProvider: null,
+    analyticsMode: null,
+    totalWorkflowTasks: null,
+    failedWorkflowTaskCount: null,
+    quotaBlockedCount: null,
+    defaultDailyQuota: null,
+    defaultInitialCredits: null,
     ...overrides,
   };
 }
@@ -573,6 +606,44 @@ export function createArtifactDTO(overrides = {}) {
     content: null,
     createdAt: null,
     updatedAt: null,
+    ...overrides,
+  };
+}
+
+/**
+ * @typedef {Object} EntitlementStatusDTO
+ * @property {number|null} workspaceId
+ * @property {number|null} dailyQuota
+ * @property {number|null} usedToday
+ * @property {number|null} freeRemaining
+ * @property {number|null} creditBalance
+ * @property {boolean|null} allowed
+ * @property {string|null} blockingReason
+ */
+
+export const ENTITLEMENT_STATUS_DTO_FIELDS = Object.freeze([
+  'workspaceId',
+  'dailyQuota',
+  'usedToday',
+  'freeRemaining',
+  'creditBalance',
+  'allowed',
+  'blockingReason',
+]);
+
+/**
+ * @param {Partial<EntitlementStatusDTO>} [overrides={}]
+ * @returns {EntitlementStatusDTO}
+ */
+export function createEntitlementStatusDTO(overrides = {}) {
+  return {
+    workspaceId: null,
+    dailyQuota: null,
+    usedToday: null,
+    freeRemaining: null,
+    creditBalance: null,
+    allowed: null,
+    blockingReason: null,
     ...overrides,
   };
 }
@@ -866,6 +937,29 @@ export function createSessionMessageDTO(overrides = {}) {
 }
 
 /**
+ * @typedef {Object} AnalyzeWorkflowIntentRequest
+ * @property {string|null} workflowType
+ * @property {Record<string, unknown>} input
+ */
+
+export const ANALYZE_WORKFLOW_INTENT_REQUEST_FIELDS = Object.freeze([
+  'workflowType',
+  'input',
+]);
+
+/**
+ * @param {Partial<AnalyzeWorkflowIntentRequest>} [overrides={}]
+ * @returns {AnalyzeWorkflowIntentRequest}
+ */
+export function createAnalyzeWorkflowIntentRequest(overrides = {}) {
+  return {
+    workflowType: null,
+    input: null,
+    ...overrides,
+  };
+}
+
+/**
  * @typedef {Object} CreateRunRequest
  * @property {number|null} sessionId
  * @property {string|null} workflowType
@@ -912,6 +1006,47 @@ export function createRunActionRequest(overrides = {}) {
 }
 
 /**
+ * @typedef {Object} RunBlockedResponseDTO
+ * @property {string|null} message
+ * @property {string|null} blockingReason
+ * @property {number|null} workspaceId
+ * @property {number|null} dailyQuota
+ * @property {number|null} usedToday
+ * @property {number|null} freeRemaining
+ * @property {number|null} creditBalance
+ * @property {boolean|null} allowed
+ */
+
+export const RUN_BLOCKED_RESPONSE_DTO_FIELDS = Object.freeze([
+  'message',
+  'blockingReason',
+  'workspaceId',
+  'dailyQuota',
+  'usedToday',
+  'freeRemaining',
+  'creditBalance',
+  'allowed',
+]);
+
+/**
+ * @param {Partial<RunBlockedResponseDTO>} [overrides={}]
+ * @returns {RunBlockedResponseDTO}
+ */
+export function createRunBlockedResponseDTO(overrides = {}) {
+  return {
+    message: null,
+    blockingReason: null,
+    workspaceId: null,
+    dailyQuota: null,
+    usedToday: null,
+    freeRemaining: null,
+    creditBalance: null,
+    allowed: null,
+    ...overrides,
+  };
+}
+
+/**
  * @typedef {Object} RunDTO
  * @property {number|null} id
  * @property {number|null} workspaceId
@@ -921,6 +1056,11 @@ export function createRunActionRequest(overrides = {}) {
  * @property {Record<string, unknown>} input
  * @property {string|null} summary
  * @property {string|null} error
+ * @property {string|null} executionMode
+ * @property {string|null} taskState
+ * @property {string|null} requestId
+ * @property {string|null} phase
+ * @property {string|null} blockingReason
  * @property {string|null} startedAt
  * @property {string|null} completedAt
  * @property {string|null} createdAt
@@ -938,6 +1078,11 @@ export const RUN_DTO_FIELDS = Object.freeze([
   'input',
   'summary',
   'error',
+  'executionMode',
+  'taskState',
+  'requestId',
+  'phase',
+  'blockingReason',
   'startedAt',
   'completedAt',
   'createdAt',
@@ -960,6 +1105,11 @@ export function createRunDTO(overrides = {}) {
     input: null,
     summary: null,
     error: null,
+    executionMode: null,
+    taskState: null,
+    requestId: null,
+    phase: null,
+    blockingReason: null,
     startedAt: null,
     completedAt: null,
     createdAt: null,
@@ -980,6 +1130,9 @@ export function createRunDTO(overrides = {}) {
  * @property {string|null} message
  * @property {Record<string, unknown>} delta
  * @property {Record<string, unknown>} output
+ * @property {string|null} requestId
+ * @property {string|null} phase
+ * @property {string|null} taskState
  * @property {string|null} createdAt
  */
 
@@ -992,6 +1145,9 @@ export const RUN_EVENT_DTO_FIELDS = Object.freeze([
   'message',
   'delta',
   'output',
+  'requestId',
+  'phase',
+  'taskState',
   'createdAt',
 ]);
 
@@ -1009,7 +1165,51 @@ export function createRunEventDTO(overrides = {}) {
     message: null,
     delta: null,
     output: null,
+    requestId: null,
+    phase: null,
+    taskState: null,
     createdAt: null,
+    ...overrides,
+  };
+}
+
+/**
+ * @typedef {Object} WorkflowIntentAnalysisDTO
+ * @property {string|null} decision
+ * @property {Record<string, unknown>} normalizedInput
+ * @property {string|null} normalizedText
+ * @property {string|null} suggestedWorkflowType
+ * @property {string|null} clarificationQuestion
+ * @property {boolean|null} requiresConfirmation
+ * @property {boolean|null} allowed
+ * @property {string|null} blockingReason
+ */
+
+export const WORKFLOW_INTENT_ANALYSIS_DTO_FIELDS = Object.freeze([
+  'decision',
+  'normalizedInput',
+  'normalizedText',
+  'suggestedWorkflowType',
+  'clarificationQuestion',
+  'requiresConfirmation',
+  'allowed',
+  'blockingReason',
+]);
+
+/**
+ * @param {Partial<WorkflowIntentAnalysisDTO>} [overrides={}]
+ * @returns {WorkflowIntentAnalysisDTO}
+ */
+export function createWorkflowIntentAnalysisDTO(overrides = {}) {
+  return {
+    decision: null,
+    normalizedInput: null,
+    normalizedText: null,
+    suggestedWorkflowType: null,
+    clarificationQuestion: null,
+    requiresConfirmation: null,
+    allowed: null,
+    blockingReason: null,
     ...overrides,
   };
 }
@@ -1166,6 +1366,7 @@ export const CONTRACT_MODEL_NAMES = Object.freeze([
   'AnalyticsIngestResponseDTO',
   'ArtifactContentDTO',
   'ArtifactDTO',
+  'EntitlementStatusDTO',
   'IntegrationStatusDTO',
   'CreateKnowledgeSourceRequestDTO',
   'KnowledgeMatchDTO',
@@ -1175,10 +1376,13 @@ export const CONTRACT_MODEL_NAMES = Object.freeze([
   'CreateSessionRequest',
   'SessionDTO',
   'SessionMessageDTO',
+  'AnalyzeWorkflowIntentRequest',
   'CreateRunRequest',
   'RunActionRequest',
+  'RunBlockedResponseDTO',
   'RunDTO',
   'RunEventDTO',
+  'WorkflowIntentAnalysisDTO',
   'WorkspaceDTO',
   'MessageResponse',
   'PaginationMeta',
@@ -1203,6 +1407,7 @@ export const CONTRACT_MODEL_FACTORIES = Object.freeze({
   AnalyticsIngestResponseDTO: createAnalyticsIngestResponseDTO,
   ArtifactContentDTO: createArtifactContentDTO,
   ArtifactDTO: createArtifactDTO,
+  EntitlementStatusDTO: createEntitlementStatusDTO,
   IntegrationStatusDTO: createIntegrationStatusDTO,
   CreateKnowledgeSourceRequestDTO: createCreateKnowledgeSourceRequestDTO,
   KnowledgeMatchDTO: createKnowledgeMatchDTO,
@@ -1212,10 +1417,13 @@ export const CONTRACT_MODEL_FACTORIES = Object.freeze({
   CreateSessionRequest: createCreateSessionRequest,
   SessionDTO: createSessionDTO,
   SessionMessageDTO: createSessionMessageDTO,
+  AnalyzeWorkflowIntentRequest: createAnalyzeWorkflowIntentRequest,
   CreateRunRequest: createCreateRunRequest,
   RunActionRequest: createRunActionRequest,
+  RunBlockedResponseDTO: createRunBlockedResponseDTO,
   RunDTO: createRunDTO,
   RunEventDTO: createRunEventDTO,
+  WorkflowIntentAnalysisDTO: createWorkflowIntentAnalysisDTO,
   WorkspaceDTO: createWorkspaceDTO,
   MessageResponse: createMessageResponse,
   PaginationMeta: createPaginationMeta,

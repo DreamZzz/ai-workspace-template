@@ -16,6 +16,11 @@ public class RunDTO {
     private Map<String, Object> input;
     private String summary;
     private String error;
+    private String executionMode;
+    private String taskState;
+    private String requestId;
+    private String phase;
+    private String blockingReason;
     private LocalDateTime startedAt;
     private LocalDateTime completedAt;
     private LocalDateTime createdAt;
@@ -35,6 +40,11 @@ public class RunDTO {
             Map<String, Object> input,
             String summary,
             String error,
+            String executionMode,
+            String taskState,
+            String requestId,
+            String phase,
+            String blockingReason,
             LocalDateTime startedAt,
             LocalDateTime completedAt,
             LocalDateTime createdAt,
@@ -48,6 +58,11 @@ public class RunDTO {
         this.input = input;
         this.summary = summary;
         this.error = error;
+        this.executionMode = executionMode;
+        this.taskState = taskState;
+        this.requestId = requestId;
+        this.phase = phase;
+        this.blockingReason = blockingReason;
         this.startedAt = startedAt;
         this.completedAt = completedAt;
         this.createdAt = createdAt;
@@ -124,6 +139,46 @@ public class RunDTO {
 
     public void setStartedAt(LocalDateTime startedAt) {
         this.startedAt = startedAt;
+    }
+
+    public String getExecutionMode() {
+        return executionMode;
+    }
+
+    public void setExecutionMode(String executionMode) {
+        this.executionMode = executionMode;
+    }
+
+    public String getTaskState() {
+        return taskState;
+    }
+
+    public void setTaskState(String taskState) {
+        this.taskState = taskState;
+    }
+
+    public String getRequestId() {
+        return requestId;
+    }
+
+    public void setRequestId(String requestId) {
+        this.requestId = requestId;
+    }
+
+    public String getPhase() {
+        return phase;
+    }
+
+    public void setPhase(String phase) {
+        this.phase = phase;
+    }
+
+    public String getBlockingReason() {
+        return blockingReason;
+    }
+
+    public void setBlockingReason(String blockingReason) {
+        this.blockingReason = blockingReason;
     }
 
     public LocalDateTime getCompletedAt() {
