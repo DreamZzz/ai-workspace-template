@@ -4,10 +4,13 @@
 
 1. `TASKS.md`
 2. `AGENTS.md`
-3. `memory/api-contracts.md`
-4. `memory/runtime-modes.md`
-5. `memory/deployment.md`
-6. `memory/glossary.md`
+3. `docs/architecture.md`
+4. `docs/provider-matrix.md`
+5. `docs/tech-debt.md`
+6. `memory/api-contracts.md`
+7. `memory/runtime-modes.md`
+8. `memory/deployment.md`
+9. `memory/glossary.md`
 
 这个仓库的目标不是维护单一业务，而是维护一套可复制到不同业务的移动端 + 后端脚手架。任何修改都优先问自己：
 
