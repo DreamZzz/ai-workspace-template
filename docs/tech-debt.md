@@ -23,7 +23,7 @@ _当前无已知 P0 项。_
 |------|------|
 | **发现日期** | 2026-04-28 |
 | **影响范围** | 全局 |
-| **当前状态** | ~35 个测试类，集中在 application 层；api 层和 infrastructure 层测试缺失 |
+| **当前状态** | 124 个测试用例，本轮新增 `GlobalExceptionHandlerTest`、`MockTextGenerationProviderTest`、`PromptComposerTest`、`IdempotencyKeyFilterTest`；API 层仍以零散 controller 为主，infrastructure 层缺失 |
 | **风险** | 重构时缺少安全网，regression 靠手工 smoke 发现 |
 | **建议** | 1) 补 workflow runtime 集成测试；2) 补 artifact/knowledge API 层测试；3) 设定覆盖率底线 (如 60% 行覆盖) |
 
@@ -76,8 +76,8 @@ _当前无已知 P0 项。_
 |------|------|
 | **发现日期** | 2026-04-28 |
 | **影响范围** | platform/ |
-| **当前状态** | Redis/RabbitMQ 未配置时直接不可用，显示为 disabled |
-| **建议** | 对高频读取数据 (如 workspace config) 考虑 ConcurrentHashMap 作为无 Redis 时的本地缓存 |
+| **当前状态** | Redis/RabbitMQ 未配置时直接不可用，显示为 disabled。本轮 `InMemoryIdempotentRequestStore` 已示范"内存缺省 + 预留 Redis 实现位"的模式（见 `platform/web/idempotency/IdempotencyConfig` 的 `@ConditionalOnMissingBean`） |
+| **建议** | 对高频读取数据 (如 workspace config) 沿用相同模式补 fallback |
 
 ### T-007: 日志/追踪体系不完整
 
@@ -103,7 +103,7 @@ _当前无已知 P0 项。_
 |------|------|
 | **发现日期** | 2026-04-28 |
 | **影响范围** | memory/deployment.md, memory/api-contracts.md, docs/provider-matrix.md |
-| **当前状态** | 环境变量在三处文档中重复出现，存在不一致风险 |
+| **当前状态** | 环境变量在三处文档中重复出现，存在不一致风险。本轮 `provider-matrix.md` 补了"平台基础设施"小节并指向独立文档（error-contract / prompt-management / idempotency），开始向单一真相源收敛 |
 | **建议** | provider-matrix.md 作为唯一真相源，deployment.md 和 api-contracts.md 引用它 |
 
 ---

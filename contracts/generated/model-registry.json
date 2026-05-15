@@ -310,7 +310,7 @@
     {
       "className": "AdminRunSummaryDTO",
       "sourcePath": "backend/src/main/java/com/quickstart/template/contexts/admin/api/dto/AdminRunSummaryDTO.java",
-      "sourceHash": "076e1c23649e6f686adecb56b84b9fd4442a942ce4b82ef613b01d534a78fa55",
+      "sourceHash": "ad9e73186bffe5df3616ed215ac99facec89092c2018282d30e0c1063b710ea1",
       "fields": [
         {
           "name": "id",
@@ -366,6 +366,10 @@
         },
         {
           "name": "blockingReason",
+          "javaType": "String"
+        },
+        {
+          "name": "triggerScenario",
           "javaType": "String"
         },
         {

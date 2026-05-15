@@ -7,7 +7,9 @@ import com.quickstart.template.contexts.workflow.api.dto.RunEventDTO;
 import com.quickstart.template.contexts.workflow.application.WorkflowRunService;
 import com.quickstart.template.contexts.entitlement.application.EntitlementBlockedException;
 import com.quickstart.template.platform.security.CurrentUserService;
+import com.quickstart.template.platform.web.sse.SseStreamWriter;
 import com.quickstart.template.shared.dto.MessageResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -22,7 +24,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -89,28 +90,27 @@ public class WorkflowRunController {
     }
 
     @GetMapping(value = "/{runId}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter streamRun(@PathVariable Long runId) {
+    public SseEmitter streamRun(@PathVariable Long runId, HttpServletResponse response) {
         Optional<User> currentUser = currentUserService.getCurrentUser();
-        SseEmitter emitter = new SseEmitter(60_000L);
+        SseStreamWriter writer = SseStreamWriter.open(response, 60_000L);
 
         if (currentUser.isEmpty()) {
-            try {
-                emitter.send(SseEmitter.event().name("error").data(new MessageResponse("Authentication required")));
-            } catch (IOException ignored) {
-            }
-            emitter.complete();
-            return emitter;
+            writer.error("Authentication required");
+            writer.complete();
+            return writer.emitter();
         }
+
+        writer.scheduleHeartbeat(15L);
 
         CompletableFuture.runAsync(() -> {
             Long lastEventId = null;
             int idleCycles = 0;
             try {
-                while (idleCycles < 10) {
+                while (idleCycles < 10 && !writer.isClosed()) {
                     List<RunEventDTO> events = workflowRunService.listEventsSince(currentUser.get(), runId, lastEventId);
                     if (!events.isEmpty()) {
                         for (RunEventDTO event : events) {
-                            emitter.send(SseEmitter.event().name(event.getType()).data(event, MediaType.APPLICATION_JSON));
+                            writer.event(event.getType(), event);
                             lastEventId = event.getId();
                         }
                         idleCycles = 0;
@@ -119,23 +119,18 @@ public class WorkflowRunController {
                     }
 
                     if (workflowRunService.isTerminal(currentUser.get(), runId) && events.isEmpty()) {
-                        emitter.complete();
+                        writer.complete();
                         return;
                     }
 
                     Thread.sleep(300L);
                 }
-                emitter.complete();
+                writer.complete();
             } catch (Exception exception) {
-                try {
-                    emitter.send(SseEmitter.event().name("error")
-                            .data(new MessageResponse(exception.getMessage()), MediaType.APPLICATION_JSON));
-                } catch (IOException ignored) {
-                }
-                emitter.completeWithError(exception);
+                writer.completeWithError(exception);
             }
         });
 
-        return emitter;
+        return writer.emitter();
     }
 }

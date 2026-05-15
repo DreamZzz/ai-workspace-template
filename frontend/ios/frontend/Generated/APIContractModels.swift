@@ -212,6 +212,7 @@ public struct AdminRunSummaryDTO: Codable, Equatable, Sendable {
     public var requestId: String?
     public var phase: String?
     public var blockingReason: String?
+    public var triggerScenario: String?
     public var startedAt: String?
     public var completedAt: String?
     public var createdAt: String?
@@ -232,6 +233,7 @@ public struct AdminRunSummaryDTO: Codable, Equatable, Sendable {
         requestId: String? = nil,
         phase: String? = nil,
         blockingReason: String? = nil,
+        triggerScenario: String? = nil,
         startedAt: String? = nil,
         completedAt: String? = nil,
         createdAt: String? = nil,
@@ -251,6 +253,7 @@ public struct AdminRunSummaryDTO: Codable, Equatable, Sendable {
         self.requestId = requestId
         self.phase = phase
         self.blockingReason = blockingReason
+        self.triggerScenario = triggerScenario
         self.startedAt = startedAt
         self.completedAt = completedAt
         self.createdAt = createdAt

@@ -17,3 +17,10 @@
 - 重组后端为 `contexts + platform + shared` 结构。
 - 重组前端为 `app + features + shared` 的工作台壳结构。
 - 新增根级 bootstrap / env-check / smoke 与迁移说明。
+- 从 what-to-eat 抽取一轮平台能力到本仓（详见 [docs/](docs/)）：
+  - 统一异常响应 `platform/web/GlobalExceptionHandler` + `RequestIdFilter` + `ApiErrorResponse`
+  - AI Text Provider 接口 + Mock + OpenAI-Compatible 真实实现，并接入 `AssistantChatWorkflowTemplate`
+  - Prompt 管理框架 `platform/prompt/` + `classpath:prompts/*.yaml`
+  - SSE 流封装 `SseStreamWriter` + 前端 `sseClient.js` + nginx 配置示例
+  - 幂等键 `IdempotencyKeyFilter` + `InMemoryIdempotentRequestStore`
+  - Admin 可观测性新增 `triggerScenario` 维度

@@ -1,0 +1,12 @@
+id: artifact-generation
+description: Produce a short text artifact (note, summary, draft) based on the workflow input.
+system: |
+  You are a writing assistant. Produce one short text artifact based on the user's request.
+  Keep it self-contained, plain text, no markdown wrapping unless asked.
+user: "{{userInput}}"
+variants:
+  - "Draft a brief artifact for: {{userInput}}"
+  - "Write a concise output for: {{userInput}}"
+  - "Produce a short response to: {{userInput}}"
+temperature: 0.6
+maxTokens: 512

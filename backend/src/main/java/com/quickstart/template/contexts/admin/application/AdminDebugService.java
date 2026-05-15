@@ -105,7 +105,14 @@ public class AdminDebugService {
 
     @Transactional(readOnly = true)
     public List<AdminRunSummaryDTO> listRecentRuns(int limit) {
+        return listRecentRuns(limit, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AdminRunSummaryDTO> listRecentRuns(int limit, String triggerScenario) {
         return workflowRunRepository.findTop100ByOrderByCreatedAtDesc().stream()
+                .filter(run -> triggerScenario == null || triggerScenario.isBlank()
+                        || triggerScenario.equalsIgnoreCase(run.getTriggerScenario()))
                 .limit(limit)
                 .map(this::toRunDto)
                 .toList();
@@ -143,6 +150,7 @@ public class AdminDebugService {
         dto.setRequestId(run.getRequestId());
         dto.setPhase(run.getCurrentPhase());
         dto.setBlockingReason(run.getBlockingReason());
+        dto.setTriggerScenario(run.getTriggerScenario());
         dto.setStartedAt(run.getStartedAt());
         dto.setCompletedAt(run.getCompletedAt());
         dto.setCreatedAt(run.getCreatedAt());

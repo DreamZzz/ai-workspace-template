@@ -17,6 +17,7 @@ public class AdminRunSummaryDTO {
     private String requestId;
     private String phase;
     private String blockingReason;
+    private String triggerScenario;
     private LocalDateTime startedAt;
     private LocalDateTime completedAt;
     private LocalDateTime createdAt;
@@ -140,6 +141,14 @@ public class AdminRunSummaryDTO {
 
     public void setBlockingReason(String blockingReason) {
         this.blockingReason = blockingReason;
+    }
+
+    public String getTriggerScenario() {
+        return triggerScenario;
+    }
+
+    public void setTriggerScenario(String triggerScenario) {
+        this.triggerScenario = triggerScenario;
     }
 
     public LocalDateTime getCompletedAt() {

@@ -58,6 +58,9 @@ public class WorkflowRun {
     @Column(name = "blocking_reason", length = 80)
     private String blockingReason;
 
+    @Column(name = "trigger_scenario", length = 32)
+    private String triggerScenario;
+
     @Column(name = "started_at")
     private LocalDateTime startedAt;
 
@@ -180,6 +183,14 @@ public class WorkflowRun {
 
     public void setBlockingReason(String blockingReason) {
         this.blockingReason = blockingReason;
+    }
+
+    public String getTriggerScenario() {
+        return triggerScenario;
+    }
+
+    public void setTriggerScenario(String triggerScenario) {
+        this.triggerScenario = triggerScenario;
     }
 
     public LocalDateTime getStartedAt() {

@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- | --- |
 | Artifact Storage | `APP_ARTIFACT_STORAGE_PROVIDER` | `local` | `oss` | `oss`→`local` 自动回落 | 低 |
 | Workflow Runtime | `APP_WORKFLOW_RUNTIME_MODE` | `in-process` | `queue` | 无回落，queue 不可用则启动失败 | 中 |
-| AI Text | `APP_AI_TEXT_PROVIDER` | `mock` | `openai-compatible` | 无回落，API 调用异常时 run 失败 | 中 |
+| AI Text | `APP_AI_TEXT_PROVIDER` | `mock` | `openai-compatible` | 无回落，API 调用异常时 run 失败（已实现，见 `platform/provider/ai/text/`） | 中 |
 | AI Image | `APP_AI_IMAGE_PROVIDER` | `disabled` | `openai-compatible` | 无回落 | 低 |
 | Knowledge Retrieval | `APP_KNOWLEDGE_RETRIEVAL_PROVIDER` | `database` | `pgvector` | 任何不可用→`database` 自动回落 | 低 |
 | Vector Store | `APP_VECTOR_PROVIDER` | `pgvector` | `disabled` | 作为能力位暴露，不直接参与检索 | 低 |
@@ -26,7 +26,7 @@
 | `workflow-runtime` | RabbitMQ 配置完整 | 进程内 async | 无 |
 | `async-task-runtime` | 与 workflow-runtime 相同 | 进程内 async | 无 |
 | `entitlement-billing` | 内置，无需外部依赖 | 内置 | 无 |
-| `ai-text` | OpenAI 兼容 API key 配置完整 | 返回 mock 响应 | 无 |
+| `ai-text` | OpenAI 兼容 API key 配置完整 | `MockTextGenerationProvider` 返回 echo 响应 | 无 |
 | `knowledge-retrieval` | pgvector extension 安装 | SQL LIKE 查询 | `pgvector` → `database` |
 | `vector-store` | pgvector extension 安装 | 无实际检索用途 | 无 |
 | `analytics` | HTTP endpoint 配置完整 (http 模式) | console log 输出 | http 失败吞掉 |
@@ -81,6 +81,17 @@ queue ──(需 RabbitMQ)──▶ 消息驱动任务分发
 - `artifact-storage=oss` 但 OSS 凭据缺失 → `configured=false, healthy=true`，实际用 `local`
 - `knowledge-retrieval=pgvector` 但未落地 → `configured=false, healthy=true`，实际用 `database`
 - Redis/RabbitMQ 未配置 → `configured=false, healthy=false`，标记为 disabled
+
+## 平台基础设施
+
+非 provider 的横切能力（不在上表内）：
+
+| 能力 | 入口 | 文档 |
+|---|---|---|
+| 统一错误响应 | `platform/web/GlobalExceptionHandler` + `RequestIdFilter` | [error-contract.md](error-contract.md) |
+| Prompt 模板 | `platform/prompt/` + `classpath:prompts/*.yaml` | [prompt-management.md](prompt-management.md) |
+| 幂等键 | `platform/web/idempotency/` + `X-Idempotency-Key` | [idempotency.md](idempotency.md) |
+| SSE 流封装 | `platform/web/sse/SseStreamWriter` + 前端 `shared/api/sseClient.js` | [../memory/api-contracts.md](../memory/api-contracts.md) |
 
 ## 参考
 

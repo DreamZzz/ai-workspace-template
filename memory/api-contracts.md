@@ -5,7 +5,9 @@
 - v2 默认契约统一走 `/api/v1/*`。
 - 前端统一通过 feature API facade 或 `frontend/src/shared/api/client.js` 访问后端。
 - DTO 是对外契约源，前端模型与 Swift Codable 由脚本生成，不手工维护接口模型。
-- XHR 与 SSE 都会注入 `X-Request-ID`，用于串联请求日志、workflow event 与 analytics event。
+- XHR 与 SSE 都会注入 `X-Request-ID`，用于串联请求日志、workflow event 与 analytics event。后端 `RequestIdFilter` 缺失时自动生成 `req-<uuid>`，并写入响应头与 SLF4J MDC。
+- 写请求（POST/PUT/PATCH/DELETE）可带 `X-Idempotency-Key` 头，命中白名单路径时返回首次响应，并附 `X-Idempotency-Replay: true`，详见 [../docs/idempotency.md](../docs/idempotency.md)。
+- 未被 controller 显式处理的异常统一返回 `ApiErrorResponse{ code, message, requestId, fields?, details? }`，详见 [../docs/error-contract.md](../docs/error-contract.md)。
 
 ## 已实测可用的主路径
 
@@ -98,6 +100,11 @@
     - `requestId`
     - `phase`
     - `blockingReason`
+  - WorkflowRun 实体新增 `triggerScenario` 字段（默认 `MANUAL`，重试动作写 `RETRY`；常量定义在 `platform/web/TriggerScenarios`）。业务自定义维度走 metadata，**不允许扩 enum**。
+  - `GET /api/v1/runs/{runId}/stream` 由 `SseStreamWriter` 统一封装：
+    - 事件类型：业务事件（按 RunEventDTO.type）、`heartbeat`（15s 一次）、`done`（流结束）、`error`（异常）
+    - 响应头：`X-Accel-Buffering: no`、`Cache-Control: no-cache`、`Connection: keep-alive`
+    - 前端使用 `frontend/src/shared/api/sseClient.js` 解析（XHR onprogress 实现，兼容 RN 0.84）
   - 当 run 被额度阻断时，`POST /api/v1/runs` 返回 `402 Payment Required`，响应体会携带 workspace 当前额度快照，而不是通用 500/403。
 - `entitlement`
   `GET /api/v1/entitlements/me` 返回当前 personal workspace 的额度状态。
@@ -142,7 +149,8 @@
   - 这一层是未来 Web 控制台的后端基础，现在先以 backend-only contract 交付。
   - `GET /api/v1/admin/system/summary` 返回系统聚合摘要。
   - `GET /api/v1/admin/integrations/status` 返回 capability 状态快照。
-  - `GET /api/v1/admin/workflows/recent-runs`、`/knowledge/sources`、`/artifacts/recent` 提供控制台最近数据面板基础接口。
+  - `GET /api/v1/admin/workflows/recent-runs?triggerScenario=MANUAL|SCHEDULED|RETRY|SYSTEM|REPLAY` 支持按 `triggerScenario` 过滤；省略时返回所有维度。`AdminRunSummaryDTO` 包含 `triggerScenario` 字段。
+  - `GET /api/v1/admin/knowledge/sources`、`/artifacts/recent` 提供控制台最近数据面板基础接口。
 
 ## Provider / Integration 约束
 
@@ -177,3 +185,4 @@
   - 例如：`entitlement-billing` 当前没有外部 vendor 依赖，因此默认表现为 `configured=true, healthy=true`。
 - `configured=false, healthy=false`
   表示该能力当前未启用或没有可工作的实际后端，如未配置的 Redis/RabbitMQ、显式开启但未配齐凭据的真实短信/邮件/AI provider。
+- `ai-text` provider 的 `configured` / `healthy` 现由实际 provider 实例报告（`MockTextGenerationProvider` 永远 healthy；`OpenAiCompatibleTextGenerationProvider` 需要 `app.ai.openai.api-key` + `app.ai.openai.base-url`）。

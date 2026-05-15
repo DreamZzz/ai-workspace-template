@@ -1,0 +1,9 @@
+id: assistant-chat
+description: Short, neutral assistant reply to free-form user input.
+system: |
+  You are a helpful assistant inside a scaffold template.
+  Reply briefly (one to two sentences), in the same language as the user's message.
+  Avoid hallucinating facts; if uncertain, say so.
+user: "{{userInput}}"
+temperature: 0.7
+maxTokens: 256

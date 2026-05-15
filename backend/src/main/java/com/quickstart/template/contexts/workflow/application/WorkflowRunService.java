@@ -103,6 +103,7 @@ public class WorkflowRunService {
         run.setTaskState("ASYNC_TASK".equalsIgnoreCase(run.getExecutionMode()) ? "QUEUED" : "PROCESSING");
         run.setCurrentPhase("prepare");
         run.setRequestId("run-" + UUID.randomUUID());
+        run.setTriggerScenario(com.quickstart.template.platform.web.TriggerScenarios.MANUAL);
         run.setStartedAt(LocalDateTime.now());
         WorkflowRun savedRun = workflowRunRepository.save(run);
 
@@ -149,6 +150,7 @@ public class WorkflowRunService {
             run.setCompletedAt(null);
             run.setBlockingReason(null);
             run.setCurrentPhase("prepare");
+            run.setTriggerScenario(com.quickstart.template.platform.web.TriggerScenarios.RETRY);
             run.setTaskState("ASYNC_TASK".equalsIgnoreCase(run.getExecutionMode()) ? "QUEUED" : "PROCESSING");
             workflowRunRepository.save(run);
             workflowEventLogService.appendEvent(run, "status", "retry", "RUNNING", "Run retried", null, null, run.getRequestId(), "prepare", run.getTaskState());

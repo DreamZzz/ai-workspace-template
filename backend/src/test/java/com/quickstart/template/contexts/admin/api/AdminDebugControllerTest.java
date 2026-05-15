@@ -20,7 +20,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -79,7 +82,7 @@ class AdminDebugControllerTest {
         run.setOwnerUsername("demo_guest");
         run.setWorkflowType("assistant-chat");
         run.setStatus("COMPLETED");
-        when(adminDebugService.listRecentRuns(20)).thenReturn(List.of(run));
+        when(adminDebugService.listRecentRuns(anyInt(), isNull())).thenReturn(List.of(run));
 
         mockMvc.perform(get("/api/v1/admin/system/summary")
                         .header("X-Admin-Secret", "secret-123")

@@ -45,13 +45,14 @@ public class AdminDebugController {
     @GetMapping("/workflows/recent-runs")
     public ResponseEntity<?> listRecentRuns(
             @RequestHeader(value = "X-Admin-Secret", required = false) String adminSecret,
-            @RequestParam(defaultValue = "20") int limit
+            @RequestParam(defaultValue = "20") int limit,
+            @RequestParam(required = false) String triggerScenario
     ) {
         ResponseEntity<MessageResponse> denied = forbidWhenUnauthorized(adminSecret);
         if (denied != null) {
             return denied;
         }
-        return ResponseEntity.ok(adminDebugService.listRecentRuns(normalizeLimit(limit)));
+        return ResponseEntity.ok(adminDebugService.listRecentRuns(normalizeLimit(limit), triggerScenario));
     }
 
     @GetMapping("/knowledge/sources")

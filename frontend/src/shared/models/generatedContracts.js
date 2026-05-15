@@ -312,6 +312,7 @@ export function createUserDTO(overrides = {}) {
  * @property {string|null} requestId
  * @property {string|null} phase
  * @property {string|null} blockingReason
+ * @property {string|null} triggerScenario
  * @property {string|null} startedAt
  * @property {string|null} completedAt
  * @property {string|null} createdAt
@@ -333,6 +334,7 @@ export const ADMIN_RUN_SUMMARY_DTO_FIELDS = Object.freeze([
   'requestId',
   'phase',
   'blockingReason',
+  'triggerScenario',
   'startedAt',
   'completedAt',
   'createdAt',
@@ -359,6 +361,7 @@ export function createAdminRunSummaryDTO(overrides = {}) {
     requestId: null,
     phase: null,
     blockingReason: null,
+    triggerScenario: null,
     startedAt: null,
     completedAt: null,
     createdAt: null,
